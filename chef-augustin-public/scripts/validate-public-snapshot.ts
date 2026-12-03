@@ -25,6 +25,11 @@ import { CANONICAL_CATEGORIES } from "../lib/category-consolidation"
 import { tagToSlug, slugToTag } from "../lib/tag-utils"
 import { buildRecipeMarkdown } from "../lib/markdown"
 import { resolveAngles, buildPinVariantPrompt } from "../lib/pin-variants"
+import {
+  assertSnapshotSafeAgainstContainment,
+  getRestrictedRecipeRedirect,
+  loadSafetyContainmentContract,
+} from "../lib/safety-containment"
 
 const SNAPSHOT_PATH = path.resolve(process.cwd(), "data/public-content.json")
 
@@ -56,11 +61,11 @@ async function main() {
   const rawDisk = fs.readFileSync(SNAPSHOT_PATH, "utf8")
   const parsed = JSON.parse(rawDisk) as PublicSnapshotPayload
 
-  // 1. Schema validation & Counts
+  // 1. Schema validation & Fail-Closed Track A Safety Containment Contract
   const schemaCheck = validatePublicSnapshot(parsed)
   assert.equal(schemaCheck.ok, true, `Schema errors: ${schemaCheck.ok ? "" : schemaCheck.errors.join("; ")}`)
-  assert.equal(parsed.recipes.length, 52, `Expected exactly 52 published recipes, found ${parsed.recipes.length}`)
-  assert.equal(parsed.articles.length, 1, `Expected exactly 1 published article, found ${parsed.articles.length}`)
+  const contract = loadSafetyContainmentContract()
+  assertSnapshotSafeAgainstContainment(parsed, contract)
 
   // 2. Private data & Secret leak scan
   const leakHits = scanSerializedSnapshotForLeaks(rawDisk)
@@ -104,14 +109,25 @@ async function main() {
   }
   assert.deepEqual(brokenArticleLinks, [], `Broken article relations: ${brokenArticleLinks.join(", ")}`)
 
-  const brokenRecipeLinks: string[] = []
+  const redirectedRestrictedLinks: string[] = []
+  const unhandledBrokenRecipeLinks: string[] = []
   for (const r of parsed.recipes) {
     for (const targetSlug of extractInternalRecipeLinks(r.contentMarkdown)) {
       if (!recipeSlugSet.has(targetSlug)) {
-        brokenRecipeLinks.push(`${r.slug} -> /recipes/${targetSlug}`)
+        const redirectTarget = getRestrictedRecipeRedirect(targetSlug, contract)
+        if (redirectTarget) {
+          redirectedRestrictedLinks.push(`${r.slug} -> /recipes/${targetSlug} (307 -> ${redirectTarget})`)
+        } else {
+          unhandledBrokenRecipeLinks.push(`${r.slug} -> /recipes/${targetSlug}`)
+        }
       }
     }
   }
+  assert.deepEqual(
+    unhandledBrokenRecipeLinks,
+    [],
+    `Unhandled broken recipe internal links: ${unhandledBrokenRecipeLinks.join(", ")}`,
+  )
 
   // 5. Compatibility with public static routes & static APIs/feeds
   const canonicalCatSlugs = parsed.categories
@@ -122,6 +138,11 @@ async function main() {
       assert.ok(resolved, `slugToTag failed for canonical category "${tag}"`)
       return slug
     })
+  assert.equal(
+    canonicalCatSlugs.length,
+    contract.expectedContainedCounts.canonicalCategories,
+    `Expected ${contract.expectedContainedCounts.canonicalCategories} canonical categories, found ${canonicalCatSlugs.length}`,
+  )
 
   const clusters = getAllClusters()
   const clusterCoverage = clusters.map((c) => {
@@ -170,6 +191,12 @@ async function main() {
     JSON.stringify(
       {
         status: "SNAPSHOT_VALIDATION_PASSED",
+        containment: {
+          active: contract.active,
+          contractVersion: contract.contractVersion,
+          scenario: contract.scenario,
+          restrictedIdsExcluded: contract.restrictedRecipes.map((r) => r.id),
+        },
         counts: {
           recipes: parsed.recipes.length,
           articles: parsed.articles.length,
@@ -186,7 +213,9 @@ async function main() {
         },
         relations: {
           brokenArticleLinks,
-          brokenRecipeInternalLinksCount: brokenRecipeLinks.length,
+          redirectedRestrictedLinksCount: redirectedRestrictedLinks.length,
+          redirectedRestrictedLinks,
+          unhandledBrokenRecipeLinksCount: unhandledBrokenRecipeLinks.length,
         },
         contentHash: parsed.contentHash,
         secretScan: {

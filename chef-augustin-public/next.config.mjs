@@ -54,6 +54,14 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Track A temporary public safety containment (HTTP 307, permanent: false)
+      // Restricted recipe IDs: [14, 15, 33, 41] -> /recipes/category/small-batch
+      { source: "/recipes/chocolate-lava-cakes-for-two", destination: "/recipes/category/small-batch", permanent: false },
+      { source: "/recipes/chocolate-chip-cookies-for-2", destination: "/recipes/category/small-batch", permanent: false },
+      { source: "/recipes/dessert-for-2", destination: "/recipes/category/small-batch", permanent: false },
+      { source: "/recipes/edible-cookie-dough-recipe-for-2", destination: "/recipes/category/small-batch", permanent: false },
+      { source: "/recipes/category/baking", destination: "/recipes/category/small-batch", permanent: false },
+      { source: "/recipes/category/cookies", destination: "/recipes/category/small-batch", permanent: false },
       { source: "/recettes", destination: "/recipes", permanent: true },
       { source: "/recipes/cluster/:path*", destination: "/recipes/collections/:path*", permanent: true },
       { source: "/techniques", destination: "/guides", permanent: true },

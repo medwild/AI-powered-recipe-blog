@@ -17,6 +17,7 @@ import type {
   PublicArticleRecord,
 } from "./public-types"
 import type { Recipe, RecipeCardData } from "./types"
+import { assertSnapshotSafeAgainstContainment } from "./safety-containment"
 
 let cachedSnapshot: PublicSnapshotPayload | null = null
 
@@ -27,7 +28,9 @@ function loadSnapshot(): PublicSnapshotPayload {
     throw new Error(`Public snapshot not found at ${filePath}. Run export-public-snapshot first.`)
   }
   const raw = fs.readFileSync(filePath, "utf8")
-  cachedSnapshot = JSON.parse(raw) as PublicSnapshotPayload
+  const parsed = JSON.parse(raw) as PublicSnapshotPayload
+  assertSnapshotSafeAgainstContainment(parsed)
+  cachedSnapshot = parsed
   return cachedSnapshot
 }
 

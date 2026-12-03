@@ -1,0 +1,103 @@
+{
+  "contractVersion": "TRACK-A-CONTAINMENT-1.0.1",
+  "programId": "R1-D.5-Supp-V2-Track-A",
+  "scenario": "C",
+  "active": true,
+  "activatedAtUtc": "2026-12-03T11:45:00.000Z",
+  "reviewDeadlineUtc": "2026-12-10T23:59:59.000Z",
+  "autoDeactivateOnDeadline": false,
+  "enforcementPolicy": "FAIL_CLOSED_NO_AUTO_EXPIRY",
+  "reinstatementPolicy": "EXPLICIT_SEPARATE_REINSTATEMENT_AND_QA_SIGN_OFF_REQUIRED",
+  "baseline": {
+    "source": "github-main-post-r1c-verified",
+    "commitSha": "22d754dea5e0305a59e8f495ced4821b8ac9f200",
+    "snapshotSha256": "84720f1dff869db224cedf5beae1fa1a5a6949c4126a6276570d4d9ce6513914",
+    "contentHash": "c2f29fc907db1f49cccc95648de871d89b8089111d47f70ce1d8728ee3106c84",
+    "sourceUpdatedAt": "2026-11-30T17:40:58.497Z",
+    "expectedBaselineCounts": {
+      "recipes": 52,
+      "articles": 1,
+      "ratedRecipes": 7,
+      "categories": 153
+    }
+  },
+  "expectedContainedCounts": {
+    "recipes": 48,
+    "articles": 1,
+    "ratedRecipes": 6,
+    "categories": 137,
+    "canonicalCategories": 13
+  },
+  "approvedRedirectDestination": "/recipes/category/small-batch",
+  "redirectHttpStatus": 307,
+  "restrictedRecipes": [
+    {
+      "id": 14,
+      "slug": "chocolate-lava-cakes-for-two",
+      "safetyTicket": "KT-R1D-014",
+      "classification": "CONFIRMED_SAFETY_EXCEPTION",
+      "disposition": "MANDATORY_CONFIRMED_RESTRICTION",
+      "redirectFrom": [
+        "/recipes/chocolate-lava-cakes-for-two",
+        "/recettes/chocolate-lava-cakes-for-two"
+      ],
+      "redirectTo": "/recipes/category/small-batch",
+      "redirectStatus": 307,
+      "reason": "Untreated all-purpose flour in a deliberately underbaked molten center with pasteurized-egg safety reassurance."
+    },
+    {
+      "id": 15,
+      "slug": "chocolate-chip-cookies-for-2",
+      "safetyTicket": "KT-R1D-015",
+      "classification": "REQUIRES_VALIDATION",
+      "disposition": "PRECAUTIONARY_RESTRICTION_PENDING_VALIDATION",
+      "redirectFrom": [
+        "/recipes/chocolate-chip-cookies-for-2",
+        "/recettes/chocolate-chip-cookies-for-2"
+      ],
+      "redirectTo": "/recipes/category/small-batch",
+      "redirectStatus": 307,
+      "reason": "Precautionary restriction pending thermal/copy validation of deliberately underbaked center language alongside untreated flour."
+    },
+    {
+      "id": 33,
+      "slug": "dessert-for-2",
+      "safetyTicket": "KT-R1D-033",
+      "classification": "CONFIRMED_SAFETY_EXCEPTION",
+      "disposition": "MANDATORY_CONFIRMED_RESTRICTION",
+      "redirectFrom": [
+        "/recipes/dessert-for-2",
+        "/recettes/dessert-for-2"
+      ],
+      "redirectTo": "/recipes/category/small-batch",
+      "redirectStatus": 307,
+      "reason": "Untreated all-purpose flour in an underbaked molten center below 160F with misleading total-safety claim based on pasteurized eggs."
+    },
+    {
+      "id": 41,
+      "slug": "edible-cookie-dough-recipe-for-2",
+      "safetyTicket": "KT-R1D-041",
+      "classification": "CONFIRMED_SAFETY_EXCEPTION",
+      "disposition": "MANDATORY_CONFIRMED_RESTRICTION",
+      "redirectFrom": [
+        "/recipes/edible-cookie-dough-recipe-for-2",
+        "/recettes/edible-cookie-dough-recipe-for-2"
+      ],
+      "redirectTo": "/recipes/category/small-batch",
+      "redirectStatus": 307,
+      "reason": "No-bake raw dough recommending homemade microwave flour heat treatment with unsupported FDA/USDA endorsement claims."
+    }
+  ],
+  "orphanedNonCanonicalCategoryRedirects": [
+    {
+      "from": "/recipes/category/baking",
+      "to": "/recipes/category/small-batch",
+      "status": 307
+    },
+    {
+      "from": "/recipes/category/cookies",
+      "to": "/recipes/category/small-batch",
+      "status": 307
+    }
+  ]
+}

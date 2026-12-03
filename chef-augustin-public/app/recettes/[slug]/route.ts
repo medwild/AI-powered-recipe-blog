@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { getRecipeBySlug } from "@/lib/public-data"
 import { RECIPE_SLUG_REDIRECTS } from "@/lib/recipe-slug-redirects"
+import { getRestrictedRecipeRedirect } from "@/lib/safety-containment"
 
 const CANONICAL_PUBLIC_ORIGIN = "https://www.chefaugustin.com"
 
@@ -27,7 +28,8 @@ function getSafePublicOrigin(req: NextRequest): string {
 }
 
 /**
- * Legacy French route `/recettes/{slug}` -> single-hop 308 redirect to `/recipes/{target}`,
+ * Legacy French route `/recettes/{slug}` -> single-hop 307 containment redirect
+ * for restricted recipes, single-hop 308 redirect to `/recipes/{target}`,
  * or native 404 for unknown/dead slugs. Zero SQL queries.
  */
 export async function GET(
@@ -36,6 +38,11 @@ export async function GET(
 ) {
   const { slug } = await params
   const origin = getSafePublicOrigin(req)
+
+  const restrictedDestination = getRestrictedRecipeRedirect(slug)
+  if (restrictedDestination) {
+    return NextResponse.redirect(new URL(restrictedDestination, origin), 307)
+  }
 
   const recipe = await getRecipeBySlug(slug)
   if (recipe) {

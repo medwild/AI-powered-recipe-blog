@@ -6,6 +6,8 @@
  * exporter and the public static repository build/CI checks.
  */
 
+import crypto from "node:crypto"
+
 export interface PublicIngredient {
   name: string
   quantity?: string
@@ -131,6 +133,42 @@ export function scanSerializedSnapshotForLeaks(serializedJson: string): string[]
     }
   }
   return hits
+}
+
+export function canonicalizeSnapshotValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeSnapshotValue)
+  }
+  if (value !== null && typeof value === "object") {
+    const obj = value as Record<string, unknown>
+    const sorted: Record<string, unknown> = {}
+    for (const key of Object.keys(obj).sort()) {
+      const v = obj[key]
+      if (v !== undefined) {
+        sorted[key] = canonicalizeSnapshotValue(v)
+      }
+    }
+    return sorted
+  }
+  return value
+}
+
+export function computeSnapshotContentHash(snapshot: Pick<
+  PublicSnapshotPayload,
+  "schemaVersion" | "sourceUpdatedAt" | "categories" | "recipes" | "articles" | "ratingsByRecipeId"
+>): string {
+  const hashCore = {
+    schemaVersion: snapshot.schemaVersion,
+    sourceUpdatedAt: snapshot.sourceUpdatedAt,
+    categories: snapshot.categories,
+    recipes: snapshot.recipes,
+    articles: snapshot.articles,
+    ratingsByRecipeId: snapshot.ratingsByRecipeId,
+  }
+  return crypto
+    .createHash("sha256")
+    .update(JSON.stringify(canonicalizeSnapshotValue(hashCore)))
+    .digest("hex")
 }
 
 export function validatePublicSnapshot(input: unknown): { ok: true; data: PublicSnapshotPayload } | { ok: false; errors: string[] } {

@@ -154,13 +154,13 @@ export const HUBS: Hub[] = [
     slug: "baking-for-2",
     category: "guides",
     title: "Baking for 2",
-    metaTitle: "Baking for 2 (Small-Batch Desserts & Bakes)",
+    metaTitle: "Baking for 2 (Small-Batch Bakes & Oven Dishes)",
     metaDescription:
-      "Baking for 2 — small-batch desserts and bakes scaled for two, from cookies to lava cakes. No leftover cake going stale.",
+      "Baking for 2 — small-batch oven bakes, puff-pastry pot pies, and skillet-to-oven favorites scaled cleanly for two servings.",
     intro: [
-      "Baking for two is the art of the small batch — a single cookie sheet, a ramekin or two, and recipes that don't assume you're feeding a crowd. These are our favorite small-batch bakes and desserts.",
-      "The recipes here are scaled so the bake fits the occasion: chocolate chip cookies in a small batch ready in under 30 minutes, and molten chocolate lava cakes portioned into two ramekins with a 25-minute timeline. No half trays of cake going stale in the fridge.",
-      "Small-batch baking changes the math in ways that matter — less butter to cream, ramekins that bake through faster than a full cake pan, and cookie dough measured for two instead of three dozen. Each recipe spells out the pan size and timing so the result comes out right the first time.",
+      "Baking for two is the art of the small batch — a compact baking dish, a small skillet-to-oven pan, and recipes that don't assume you're feeding a crowd. These are our favorite small-batch bakes.",
+      "The recipes here are scaled so the bake fits the occasion: puff-pastry-topped chicken pot pie baked in a compact dish, small-batch skillet lasagna, and stuffed peppers with clean portion math and reliable oven timing.",
+      "Small-batch baking changes the math in ways that matter — smaller vessels heat through faster, sauces reduce cleanly without drying out, and every recipe spells out exact pan sizes and internal temperatures so dinner comes out right the first time.",
     ],
     curateTags: ["baking", "small batch", "dessert"],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279103/recipes/collections-baking-for-2.jpg",

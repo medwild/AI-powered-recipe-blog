@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "NODE_ENV=production next build --webpack",
-    "postbuild": "node -e \"const fs=require('fs');fs.cpSync('.next/static','.next/standalone/.next/static',{recursive:true});fs.cpSync('public','.next/standalone/public',{recursive:true})\"",
+    "postbuild": "node -e \"const fs=require('fs');fs.cpSync('.next/static','.next/standalone/.next/static',{recursive:true});fs.cpSync('public','.next/standalone/public',{recursive:true});fs.mkdirSync('.next/standalone/data',{recursive:true});fs.cpSync('data/safety-containment.json','.next/standalone/data/safety-containment.json')\"",
     "start": "node .next/standalone/server.js",
     "validate:snapshot": "npx tsx scripts/validate-public-snapshot.ts",
     "validate:standalone": "npx tsx scripts/validate-standalone.ts",
-    "test": "npx tsx scripts/validate-public-snapshot.ts && npx tsx scripts/validate-standalone.ts"
+    "test:containment": "npx tsx scripts/test-containment.ts",
+    "test": "npx tsx scripts/validate-public-snapshot.ts && npx tsx scripts/test-containment.ts && npx tsx scripts/validate-standalone.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

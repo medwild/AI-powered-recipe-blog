@@ -45,7 +45,7 @@ const CATEGORY_INTROS: Record<string, string[]> = {
     "You'll find a 30-minute Mediterranean chicken orzo with feta and olives, a 4-ingredient feta brine chicken breast for a bare-minimum ingredient list, and a slow cooker chicken and rice that needs no babysitting. Each one is sized for two servings with the pan and timing written for a small breast, not a family cut.",
   ],
   chocolate: [
-    "Small-batch chocolate recipes for two — molten cakes, chocolate lava cakes, and easy desserts that feel indulgent without a half tray of leftovers.",
+    "Small-batch chocolate recipes for two — scaled thoughtfully for two servings without a half tray of leftovers.",
   ],
   "comfort food": [
     "Small-batch comfort food for two — creamy pastas, hearty stews, and slow-simmered dishes that taste like a long cook even on a short night. Portions sized so you don't drown in leftovers.",
@@ -54,11 +54,11 @@ const CATEGORY_INTROS: Record<string, string[]> = {
   ],
   "date night": [
     "Date-night dinners for two that feel restaurant-worthy without the reservation — romantic mains and sides designed to impress at home.",
-    "The menu runs from a pan-seared steak with garlic butter and blistered green beans to a 30-minute lemon butter chicken pasta, with molten chocolate lava cakes and creamy mashed potatoes as the sides and finishes that close the evening.",
-    "These recipes are built around timing you can actually manage: each dish is scaled for two and written with a single timeline, so the steak rests while the beans blister and the lava cakes bake for exactly 12 to 15 minutes. No separate prep tracks, no plating gymnastics — dinner that looks like more effort than it took.",
+    "The menu runs from a pan-seared steak with garlic butter and blistered green beans to a 30-minute lemon butter chicken pasta, creamy mushroom risotto, and creamy mashed potatoes as the sides that round out the evening.",
+    "These recipes are built around timing you can actually manage: each dish is scaled for two and written with a single timeline, so the steak rests while the beans blister and the pan sauce finishes cleanly. No separate prep tracks, no plating gymnastics — dinner that looks like more effort than it took.",
   ],
   dessert: [
-    "Desserts scaled for two — individual cakes, cookies, and puddings that are ready while you still want them. No half-eaten tray in the fridge.",
+    "Small-batch treats scaled for two servings without leftover trays sitting in the fridge.",
   ],
   "dinner for two": [
     "The core collection: complete dinners designed and tested for exactly two servings. Every recipe lists precise pan sizes and timings, because dividing a family recipe in half rarely works as-is.",
@@ -107,7 +107,7 @@ const CATEGORY_INTROS: Record<string, string[]> = {
   ],
   "small batch": [
     "Small-batch cooking for two — recipes developed and tested at two-serving scale so portions, pan sizes, and timings are right the first time.",
-    "The collection is a tour of what changes when you cook for two instead of six: stovetop mac and cheese that skips the baking dish, lasagna built in one skillet, a sheet-pan-style chicken pot pie with a puff pastry lid, molten chocolate lava cakes, and creamy mashed potatoes in a small pot.",
+    "The collection is a tour of what changes when you cook for two instead of six: stovetop mac and cheese that skips the baking dish, lasagna built in one skillet, a sheet-pan-style chicken pot pie with a puff pastry lid, stuffed peppers, and creamy mashed potatoes in a small pot.",
     "Each recipe adjusts the technique that actually matters at small scale — smaller pans, faster reduction, shorter cooking windows — so a two-serving dish comes out the way a family recipe does in a full-size vessel. This is the collection to read first if you keep ending up with leftovers you didn't want.",
   ],
   "quick dinner": [
@@ -115,7 +115,7 @@ const CATEGORY_INTROS: Record<string, string[]> = {
   ],
   weeknight: [
     "Weeknight-friendly recipes for two: fast prep, common ingredients, and forgiving techniques. Designed to be cooked after a workday without a trip to a specialty store.",
-    "The 16 recipes here span the weeknight playbook: one-pan chicken and rice, garlic butter chicken pasta, beef ramen noodles, an enchilada skillet, chili Colorado, slow cooker chicken and gravy, even chocolate chip cookies for the nights dessert is non-negotiable.",
+    "The 15 recipes here span the weeknight playbook: one-pan chicken and rice, garlic butter chicken pasta, beef ramen noodles, an enchilada skillet, chili Colorado, one-pan gnocchi, and slow cooker chicken and gravy.",
     "What they share is tolerance for a tired cook: forgiving heat windows, swaps you can make with what's in the fridge, and a single main dish per night rather than a recipe that needs sides and a plan. Most are done in 30 to 40 minutes, and every one is written for exactly two servings.",
   ],
   "weeknight dinner": [

@@ -22,6 +22,11 @@ import { HUBS } from "../lib/hub-content"
 import { getAllClusters } from "../lib/cluster-resolver"
 import { CANONICAL_CATEGORIES } from "../lib/category-consolidation"
 import { tagToSlug } from "../lib/tag-utils"
+import {
+  EXPECTED_CONTRACT_VERSION,
+  assertSnapshotSafeAgainstContainment,
+  loadSafetyContainmentContract,
+} from "../lib/safety-containment"
 
 const CWD = process.cwd()
 const NEXT_DIR = path.resolve(CWD, ".next")
@@ -75,6 +80,7 @@ async function main() {
   assert.ok(fs.existsSync(path.join(STANDALONE_DIR, ".next/static")), "Missing .next/standalone/.next/static")
   assert.ok(fs.existsSync(path.join(STANDALONE_DIR, "public")), "Missing .next/standalone/public")
   assert.ok(fs.existsSync(path.join(STANDALONE_DIR, "data/public-content.json")), "Missing .next/standalone/data/public-content.json")
+  assert.ok(fs.existsSync(path.join(STANDALONE_DIR, "data/safety-containment.json")), "Missing .next/standalone/data/safety-containment.json")
 
   // 1. Verify NO .env* files in standalone
   const forbiddenEnvFiles = [".env", ".env.local", ".env.production", ".env.development"]
@@ -114,8 +120,32 @@ async function main() {
     `Forbidden admin routes built into standalone: ${presentForbiddenRoutes.join(", ")}`,
   )
 
-  // 4. Verify SSG pre-rendered pages exist in .next/server/app
+  // 4. Verify containment & SSG pre-rendered pages exist in .next/server/app
+  const contract = loadSafetyContainmentContract()
+  assert.equal(contract.active, true, "Safety containment contract must have active === true")
+  assert.equal(
+    contract.contractVersion,
+    EXPECTED_CONTRACT_VERSION,
+    `Expected contractVersion ${EXPECTED_CONTRACT_VERSION}, got ${contract.contractVersion}`,
+  )
   const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8")) as PublicSnapshotPayload
+  assertSnapshotSafeAgainstContainment(snapshot, contract)
+
+  const forbiddenRestrictedArtifacts: string[] = []
+  for (const restricted of contract.restrictedRecipes) {
+    for (const ext of [".html", ".rsc", ".meta"]) {
+      const candidate = path.join(SERVER_APP_DIR, "recipes", `${restricted.slug}${ext}`)
+      if (fs.existsSync(candidate)) {
+        forbiddenRestrictedArtifacts.push(path.relative(CWD, candidate))
+      }
+    }
+  }
+  assert.deepEqual(
+    forbiddenRestrictedArtifacts,
+    [],
+    `Restricted recipe SSG artifacts emitted in .next/server/app/recipes: ${forbiddenRestrictedArtifacts.join(", ")}`,
+  )
+
   const missingRecipes = snapshot.recipes
     .filter((r) => !fs.existsSync(path.join(SERVER_APP_DIR, "recipes", `${r.slug}.html`)))
     .map((r) => r.slug)
@@ -149,7 +179,17 @@ async function main() {
   const serverFiles = getAllFiles(path.join(NEXT_DIR, "server"))
   const allScanTargets = Array.from(new Set([...standaloneFiles, ...staticFiles, ...serverFiles]))
 
+  const RESTRICTED_CONTENT_LEAK_PATTERNS: ReadonlyArray<{ label: string; pattern: RegExp }> = [
+    { label: "restricted_title_14", pattern: /Molten Chocolate Lava Cakes for Two/i },
+    { label: "restricted_title_15", pattern: /Chocolate Chip Cookies for Two: Small-Batch/i },
+    { label: "restricted_title_41", pattern: /Small-Batch Edible Cookie Dough for Two/i },
+    { label: "restricted_claim_33", pattern: /bring total safety without sacrificing the lava/i },
+    { label: "restricted_claim_41", pattern: /Microwave in 30-second bursts/i },
+    { label: "restricted_claim_15", pattern: /the yolk is not fully cooked in the final bake/i },
+  ]
+
   const leakFindings: Array<{ file: string; hits: string[] }> = []
+  const restrictedContentLeaks: Array<{ file: string; hits: string[] }> = []
   let scannedTextFiles = 0
 
   for (const filePath of allScanTargets) {
@@ -170,6 +210,21 @@ async function main() {
     if (uniqueHits.length > 0) {
       leakFindings.push({ file: rel, hits: uniqueHits })
     }
+
+    // Check built HTML/RSC/JS/data/feed outputs (excluding config/contract files that legitimately declare redirect/containment metadata)
+    const isContainmentConfigOrManifest =
+      rel.endsWith("data/safety-containment.json") ||
+      rel.endsWith("next.config.mjs") ||
+      rel.endsWith("server/next-font-manifest.json") ||
+      rel.endsWith("routes-manifest.json")
+    if (!isContainmentConfigOrManifest) {
+      const contentHits = RESTRICTED_CONTENT_LEAK_PATTERNS
+        .filter((r) => r.pattern.test(content))
+        .map((r) => r.label)
+      if (contentHits.length > 0) {
+        restrictedContentLeaks.push({ file: rel, hits: contentHits })
+      }
+    }
   }
 
   assert.deepEqual(
@@ -177,11 +232,23 @@ async function main() {
     [],
     `Secret/leak scan failed across standalone artifacts: ${JSON.stringify(leakFindings)}`,
   )
+  assert.deepEqual(
+    restrictedContentLeaks,
+    [],
+    `Restricted recipe content leaked into standalone build artifacts: ${JSON.stringify(restrictedContentLeaks)}`,
+  )
 
   console.log(
     JSON.stringify(
       {
         status: "STANDALONE_VALIDATION_PASSED",
+        containment: {
+          active: contract.active,
+          contractVersion: contract.contractVersion,
+          scenario: contract.scenario,
+          restrictedArtifactsFound: forbiddenRestrictedArtifacts.length,
+          restrictedContentLeaksFound: restrictedContentLeaks.length,
+        },
         counts: {
           ssgRecipesVerified: snapshot.recipes.length,
           ssgArticlesVerified: snapshot.articles.length,
