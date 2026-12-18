@@ -74,6 +74,8 @@ export function JumpToRecipeDesktop() {
     <a
       href="#ingredients-section"
       onClick={handleClick}
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
       className={`
         hidden md:inline-flex items-center gap-1.5 rounded-full
         bg-primary px-3.5 py-1.5 text-sm font-medium
@@ -101,6 +103,8 @@ export function JumpToRecipeMobile() {
     <a
       href="#ingredients-section"
       onClick={handleClick}
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
       className={`
         md:hidden flex items-center justify-center gap-2
         bg-primary text-primary-foreground

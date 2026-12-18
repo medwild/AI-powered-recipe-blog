@@ -65,14 +65,14 @@ export default async function HomePage() {
                 resource for practical meals scaled for two people. Most recipes are written
                 for four to six. Scaling down isn&apos;t just division — it&apos;s a different way
                 of cooking. A pan that&apos;s too wide burns the sauce. A roast for two dries
-                out faster than one for six. Every recipe here is developed and tested
+                out faster than one for six. Every recipe here is written
                 specifically for two people: the right pan size, the right timing, the right
                 ingredient quantities. No guessing, no waste, no sad leftovers wilting in
                 the fridge. Just practical weeknight dinners that work the first time.
               </p>
               <p className="mt-5 text-sm text-muted-foreground">
                 <span className="font-semibold text-foreground">{recipes.length}+ recipes</span>{" "}
-                tested and scaled for two — with new additions every month.
+                for small-batch cooking.
               </p>
             </div>
           </div>

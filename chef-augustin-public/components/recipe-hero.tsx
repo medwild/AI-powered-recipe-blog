@@ -1,5 +1,6 @@
 "use client"
 
+import { recipeCover } from "@/lib/recipe-covers"
 import Image from "next/image"
 import Link from "next/link"
 import { Clock, Flame, Users, ChefHat, ArrowDown, Sparkles } from "lucide-react"
@@ -12,38 +13,18 @@ import { CookModeToggle } from "@/components/cook-mode-toggle"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { resolveCluster } from "@/lib/cluster-resolver"
 
-/**
- * Extracts the "why this works" value proposition from recipe markdown.
- * Looks for the first strong statement after "Why This Works" or
- * returns the excerpt as fallback.
- */
-function extractValueProp(contentMarkdown: string | null, excerpt: string | null): string | null {
-  if (!contentMarkdown) return excerpt ?? null
-
-  // Helper: truncate at last word boundary, append ellipsis if needed
-  const smartTruncate = (text: string, maxLen: number): string => {
-    if (text.length <= maxLen) return text
-    const cut = text.substring(0, maxLen)
-    const lastSpace = cut.lastIndexOf(" ")
-    return (lastSpace > maxLen * 0.6 ? cut.substring(0, lastSpace) : cut) + "…"
+// Keep the excerpt separate and show only complete sentences in the callout.
+function extractValueProp(markdown: string | null): string | null {
+  const paragraph = markdown?.match(/^(?:## +|\*\*)Why This (?:Recipe )?Works:?(?:\*\*)?:?[ \t]*\r?\n+([^#]+?)(?=\r?\n\s*\r?\n|\r?\n#|$)/im)?.[1]
+  if (!paragraph) return null
+  const text = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ").trim()
+  let end = 0
+  for (const match of text.matchAll(/[.!?]["”’]?(?=\s|$)/g)) {
+    const next = match.index + match[0].length
+    if (next > 280) break
+    end = next
   }
-
-  // Try "**Why This Recipe Works:**" or "**Why This Works**" bold pattern
-  // Capture the FULL paragraph after the heading (until blank line or next heading)
-  const boldMatch = contentMarkdown.match(/\*\*Why This (?:Recipe )?Works\*\*[:\s]*\n+([\s\S]+?)(?=\n\n|\n##|\n\*\*|$)/i)
-  if (boldMatch && boldMatch[1].trim().length > 30) {
-    return smartTruncate(boldMatch[1].trim().replace(/\n/g, " "), 250)
-  }
-
-  // Try the H2 "## Why This Works" or "## Why This Recipe Works" variant
-  // Same: capture full paragraph until blank line or next heading
-  const h2Match = contentMarkdown.match(/## Why This (?:Recipe )?Works\s*\n+([\s\S]+?)(?=\n\n|\n##|$)/i)
-  if (h2Match && h2Match[1].trim().length > 30) {
-    return smartTruncate(h2Match[1].trim().replace(/\n/g, " "), 250)
-  }
-
-  // Fall back to excerpt
-  return excerpt ?? null
+  return end ? text.slice(0, end) : null
 }
 
 /**
@@ -109,7 +90,13 @@ function MetaPill({ icon: Icon, label, value }: { icon: typeof Clock; label: str
 
 export function RecipeHero({ recipe }: { recipe: Recipe }) {
   const badges = inferBadges(recipe)
-  const valueProp = extractValueProp(recipe.contentMarkdown ?? null, recipe.excerpt ?? null)
+  const cover = recipeCover(recipe.slug)
+  const graph = recipe.jsonLd?.["@graph"]
+  const hero = Array.isArray(graph) && recipe.heroImageUrl
+    ? graph.find(node => node?.["@type"] === "ImageObject" && node.contentUrl === recipe.heroImageUrl)
+    : undefined
+  const heroAlt = typeof hero?.description === "string" && hero.description.trim() ? hero.description : recipe.title
+  const valueProp = extractValueProp(recipe.contentMarkdown ?? null)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefaugustin.com"
   const recipeUrl = `${siteUrl}/recipes/${recipe.slug}`
   const pinterestShareUrl = `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(recipeUrl)}&description=${encodeURIComponent(recipe.title)}`
@@ -140,22 +127,34 @@ export function RecipeHero({ recipe }: { recipe: Recipe }) {
       {/* ── 1. Hero Image ── */}
       {recipe.heroImageUrl ? (
         <figure className="relative overflow-hidden rounded-3xl border border-border shadow-2xl shadow-primary/10 aspect-[3/2] md:aspect-[2/3]">
-          <Image
-            src={cloudinaryUrl(recipe.heroImageUrl, 1200)}
-            alt={recipe.title}
-            fill
-            className="object-cover"
-            priority
-            sizes="(max-width: 768px) 100vw, 768px"
-            placeholder="blur"
-            blurDataURL={FOOD_BLUR_PLACEHOLDER}
-          />
+          {cover ? (
+            <picture>
+              <source media="(max-width: 767px)" srcSet={cover.mobile} />
+              <Image src={cover.portrait} alt={cover.alt} fill className="object-cover"
+                loading="eager" fetchPriority="high" unoptimized />
+            </picture>
+          ) : (
+            <Image
+              src={cloudinaryUrl(recipe.heroImageUrl, 1200)}
+              alt={heroAlt}
+              fill
+              className="object-cover"
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              placeholder="blur"
+              blurDataURL={FOOD_BLUR_PLACEHOLDER}
+            />
+          )}
           <PinButton
             imageUrl={recipe.heroImageUrl}
             pageUrl={`${process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefaugustin.com"}/recipes/${recipe.slug}`}
             title={recipe.title}
           />
-          <figcaption className="sr-only">Photo: {recipe.title}</figcaption>
+          {cover || hero?.creditText?.toString().includes("AI illustration") ? (
+            <figcaption className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2 py-1 text-xs text-white">AI illustration</figcaption>
+          ) : (
+            <figcaption className="sr-only">Photo: {recipe.title}</figcaption>
+          )}
         </figure>
       ) : (
         <div className="flex aspect-[3/2] md:aspect-[2/3] items-center justify-center rounded-3xl border border-dashed border-border bg-secondary/20">

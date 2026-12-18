@@ -11,7 +11,7 @@ function IngredientRow({ ingredient }: { ingredient: Ingredient }) {
 
   return (
     <li
-      className="flex items-center gap-3.5 cursor-pointer select-none group border-b border-dashed border-border/40 pb-3 last:border-0 last:pb-0"
+      className="flex min-h-11 items-center gap-3.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary select-none group border-b border-dashed border-border/40 pb-3 last:border-0 last:pb-0"
       onClick={toggle}
       role="checkbox"
       aria-checked={checked}
@@ -37,9 +37,9 @@ function IngredientRow({ ingredient }: { ingredient: Ingredient }) {
         )}
       </span>
       <span
-        className={`leading-relaxed transition-all duration-200 ${
+        className={`min-w-0 break-words leading-relaxed transition-all duration-200 ${
           checked
-            ? "line-through text-muted-foreground/40"
+            ? "line-through text-muted-foreground"
             : "text-foreground"
         }`}
       >
@@ -47,9 +47,9 @@ function IngredientRow({ ingredient }: { ingredient: Ingredient }) {
       </span>
       {ingredient.quantity ? (
         <span
-          className={`ml-auto shrink-0 text-sm font-medium tabular-nums transition-all duration-200 ${
+          className={`ml-auto max-w-[40%] shrink-0 text-right break-words text-sm font-medium tabular-nums transition-all duration-200 ${
             checked
-              ? "line-through text-muted-foreground/30"
+              ? "line-through text-muted-foreground"
               : "text-muted-foreground"
           }`}
         >
@@ -70,6 +70,7 @@ export function RecipeIngredients({
   return (
     <section
       id="ingredients-section"
+      tabIndex={-1}
       aria-labelledby="ingredients-heading"
       className="mx-auto max-w-3xl px-4 pt-12 scroll-mt-20"
     >

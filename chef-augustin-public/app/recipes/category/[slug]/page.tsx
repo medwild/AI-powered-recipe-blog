@@ -7,6 +7,7 @@
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
+import { parseDurationMinutes } from "@/lib/utils/duration"
 import { ArrowRight } from "lucide-react"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -29,13 +30,13 @@ const MIN_RECIPES_FOR_INDEX = 3
  */
 const CATEGORY_INTROS: Record<string, string[]> = {
   "30-minute": [
-    "Dinner in 30 minutes or less, sized for two. These weeknight recipes lean on quick sears, one-pan cooking, and sauces that come together while the pasta boils — tested so the timing actually fits a Tuesday.",
+    "Dinner in 30 minutes or less, sized for two. These weeknight recipes lean on quick sears, one-pan cooking, and sauces that come together while the pasta boils.",
   ],
   "30-minute meal": [
     "Complete meals for two that fit in a half-hour window. Each recipe pairs a protein with a side or sauce in a single pan, so the whole dinner lands on the table at the same time — no separate prep tracks.",
   ],
   chicken: [
-    "The most versatile weeknight protein, portioned for two. From skillet sears to one-pan bakes, these chicken recipes are tested at two-serving scale so the breast stays juicy and the sauce actually clings.",
+    "The most versatile weeknight protein, portioned for two. From skillet sears to one-pan bakes, these chicken recipes are written for two-serving scale so the breast stays juicy and the sauce actually clings.",
     "The collection covers the two most reliable ways to cook chicken for two. There are one-pan dinners where the sauce builds around the sear — garlic butter, tomato-garlic rice, lemon butter orzo — plus slow-cooker versions that simmer hands-free in a 2-quart pot while you get on with the evening.",
     "Most recipes land in the 25–40 minute range and use one skillet or sheet pan, which keeps cleanup proportional to the meal. Sizes are built around two servings, so a chicken breast stays at the thickness and heat that cooks through without drying, and a sauce for two reduces in a 10-inch pan without scorching. If you cook for two most nights, this is the collection to start with.",
   ],
@@ -61,9 +62,7 @@ const CATEGORY_INTROS: Record<string, string[]> = {
     "Small-batch treats scaled for two servings without leftover trays sitting in the fridge.",
   ],
   "dinner for two": [
-    "The core collection: complete dinners designed and tested for exactly two servings. Every recipe lists precise pan sizes and timings, because dividing a family recipe in half rarely works as-is.",
-    "This is the full catalog — 30+ dinners that range from 20-minute skillet pastas to a sheet pan Thanksgiving dinner for two. You'll find one-pan chicken and rice, slow cooker chicken and gravy, Asian beef noodle stir-fry, lasagna in a single skillet, salmon orzo, chili Colorado, and garlic butter chicken bites, among others.",
-    "The through-line is the scaling: pans are sized so sauces reduce instead of scorching, proteins are cut for two and cooked at the heat that keeps them tender, and timings are written for the meal as a whole, not per component. If you're looking for a specific dinner for tonight, start here.",
+    "Choose a dinner by cooking method or main ingredient. Before halving a larger recipe, consider how a shallower layer of liquid will change the cooking time. These recipes start with smaller quantities.",
   ],
   easy: [
     "The easiest recipes for two — short ingredient lists, forgiving techniques, and dinners that come together in one pan. Built for real weeknights.",
@@ -74,20 +73,19 @@ const CATEGORY_INTROS: Record<string, string[]> = {
     "Every recipe in this collection is built around two servings — no scaling guesswork, no half-empty fridge containers. Skillet, sheet pan, or slow cooker, the portions and timings are tuned for a small household.",
   ],
   italian: [
-    "Italian-inspired dinners for two — creamy pastas, chicken parmesan-style bakes, and one-pan Italian classics tested at small-batch scale.",
+    "Italian-inspired dinners for two — creamy pastas, chicken parmesan-style bakes, and one-pan Italian classics written for small-batch scale.",
   ],
   lemon: [
     "Bright, lemony dinners for two — lemon butter chicken, lemon garlic sauces, and pasta dishes where citrus does the heavy lifting.",
   ],
   "one-pan": [
-    "One pan, two plates, minimal cleanup. These skillet and sheet-pan dinners for two are tested so the sauce reduces correctly in a smaller surface — no overcooked protein, no burned fond.",
+    "One pan, two plates, minimal cleanup. These skillet and sheet-pan dinners for two are organized by cooking method.",
     "It's the largest single cooking style on the site: 25 recipes built around a 10- or 12-inch skillet or a quarter sheet pan. The lineup runs from chicken and rice with garlic butter tomato sauce to beef ramen noodles, enchilada skillets, steak dinners, shrimp orzo, and garlic butter chicken pasta.",
     "The recipes are written so the sauce does the work in the same vessel as the protein — sear, deglaze, simmer, done. Because the pan is smaller than a family skillet, the techniques note where to pull a piece of chicken early and where to let a sauce reduce faster, so the result is a dinner that tastes layered without a sink full of dishes.",
   ],
   orzo: [
-    "Orzo dinners for two — one-pan orzo with chicken, shrimp, and salmon, where the pasta cooks right in the sauce for a creamy, fuss-free meal.",
-    "The collection is a set of four dinner templates, each built around the same clever trick: the orzo cooks directly in the liquid of the sauce, absorbing flavor while it simmers. You'll find white wine lemon chicken orzo, Mediterranean chicken orzo with feta and olives, creamy parmesan garlic chicken orzo, and salmon orzo with dill and capers.",
-    "Because the pasta cooks in the pan, there's no separate pot, no draining, and no starch to lose — the sauce turns creamy from the orzo itself. Each recipe is sized for two with the liquid measured for a 10-inch skillet, so it comes together in one pan in about 30 to 40 minutes.",
+    "How much dry orzo for two? Start with ½ cup (90 g) for a shrimp dinner with cherry tomatoes. For a more pasta-forward dish, the white wine chicken recipe uses 1 cup (180 g). Follow the liquid measurement in the recipe you choose.",
+    "For a 30-minute dinner, look for salmon with dill and capers or Mediterranean chicken with feta. For a richer sauce, allow 45 minutes for creamy Parmesan chicken orzo.",
   ],
   pasta: [
     "Pasta recipes for two — creamy one-pan pastas, garlic butter noodles, and small-batch classics that taste like a long simmer in half the time.",
@@ -96,9 +94,7 @@ const CATEGORY_INTROS: Record<string, string[]> = {
     "The one-pan approach matters more at this scale: with less pasta in the pan, the starch it releases thickens the sauce faster, so you don't need a second pot or a roux. That's why these recipes cook the pasta directly in the liquid, then finish with a handful of cheese or butter off the heat.",
   ],
   quick: [
-    "Quick dinners for two — ready in about 30 minutes with real technique, not shortcuts that cost flavor. Short ingredient lists, hot pans, and methods that fit a weeknight schedule.",
-    "The bar here is honest: dinner on the table in roughly half an hour, cooked properly. A 25-minute one-pan garlic herb chicken, garlic butter chicken rice bowls, and garlic butter chicken bites with blistered tomatoes and spinach cover the collection.",
-    "Speed comes from structure, not from skipping steps: a hot pan does the searing while the sauce reduces, rice and chicken finish in the same skillet, and the ingredient lists stay short enough to shop without a list. Each recipe is written with the order of operations laid out so you're not standing over four burners at once.",
+    "Compare the total times on the recipe cards. For a quick start, thaw frozen ingredients ahead and measure sauce ingredients before you heat the skillet.",
   ],
   rice: [
     "Rice-bowl and rice-based dinners for two — one-pan chicken and rice, flavorful grains, and fast weeknight bowls built around a single pot.",
@@ -106,17 +102,15 @@ const CATEGORY_INTROS: Record<string, string[]> = {
     "Cooking rice for two in a 10-inch skillet is its own skill — the water ratio and heat need to match a smaller surface — and each recipe spells that out. Most take 30 to 45 minutes and produce exactly two servings, no half-pan of leftovers.",
   ],
   "small batch": [
-    "Small-batch cooking for two — recipes developed and tested at two-serving scale so portions, pan sizes, and timings are right the first time.",
+    "Small-batch cooking for two — recipes written at two-serving scale so portions, pan sizes, and timings are right the first time.",
     "The collection is a tour of what changes when you cook for two instead of six: stovetop mac and cheese that skips the baking dish, lasagna built in one skillet, a sheet-pan-style chicken pot pie with a puff pastry lid, stuffed peppers, and creamy mashed potatoes in a small pot.",
     "Each recipe adjusts the technique that actually matters at small scale — smaller pans, faster reduction, shorter cooking windows — so a two-serving dish comes out the way a family recipe does in a full-size vessel. This is the collection to read first if you keep ending up with leftovers you didn't want.",
   ],
   "quick dinner": [
-    "Complete weeknight dinners for two that are genuinely quick — on the table in about 30 minutes from a short ingredient list, with hot-pan techniques that keep the flavor.",
+    "Complete weeknight dinners for two that are genuinely quick — compare the prep and cooking times, with hot-pan techniques that keep the flavor.",
   ],
   weeknight: [
-    "Weeknight-friendly recipes for two: fast prep, common ingredients, and forgiving techniques. Designed to be cooked after a workday without a trip to a specialty store.",
-    "The 15 recipes here span the weeknight playbook: one-pan chicken and rice, garlic butter chicken pasta, beef ramen noodles, an enchilada skillet, chili Colorado, one-pan gnocchi, and slow cooker chicken and gravy.",
-    "What they share is tolerance for a tired cook: forgiving heat windows, swaps you can make with what's in the fridge, and a single main dish per night rather than a recipe that needs sides and a plan. Most are done in 30 to 40 minutes, and every one is written for exactly two servings.",
+    "Pick a weeknight dinner by the time you can spend at the stove. A stir-fry needs your attention from start to finish. A longer simmer gives you time to set the table or prepare a side.",
   ],
   "weeknight dinner": [
     "The weeknight dinner collection for two — reliable meals that come together quickly and scale naturally to two servings, with clear steps and exact timings.",
@@ -164,6 +158,8 @@ function categoryTitle(tag: string): string {
   return base ? `${base} Recipes for Two` : "All Recipes for Two"
 }
 
+const orzoDescription = "Compare orzo recipes for two with chicken, shrimp or salmon. Choose by total time and see how much dry orzo to measure for two servings."
+
 export async function generateMetadata({
   params,
 }: {
@@ -180,16 +176,16 @@ export async function generateMetadata({
 
   return {
     title: categoryTitle(tag),
-    description: tag.toLowerCase() === "one-pan"
-      ? "One-pan and skillet dinner recipes for two — quick sears, sheet-pan bakes, and skillet meals tested at two-serving size."
-      : `Browse our collection of ${tag.toLowerCase()} recipes — tested, scaled for two, ready tonight.`,
+    description: slug === "orzo" ? orzoDescription : tag.toLowerCase() === "one-pan"
+      ? "One-pan and skillet dinner recipes for two — quick sears, sheet-pan bakes, and skillet meals written for two-serving size."
+      : `Browse our collection of ${tag.toLowerCase()} recipes — scaled for two, ready tonight.`,
     alternates: { canonical: `/recipes/category/${slug}` },
     robots: isThin ? "noindex, follow" : "index, follow",
     openGraph: {
       title: categoryTitle(tag),
-      description: tag.toLowerCase() === "one-pan"
+      description: slug === "orzo" ? orzoDescription : tag.toLowerCase() === "one-pan"
         ? "One-pan and skillet dinner recipes for two."
-        : `Browse ${tag.toLowerCase()} recipes for two — tested, ready tonight.`,
+        : `Browse ${tag.toLowerCase()} recipes for two — ready tonight.`,
       type: "website",
       url: `/recipes/category/${slug}`, // audit 2026-08-08 P2-10
     },
@@ -217,7 +213,12 @@ export default async function CategoryPage({
   const titleTag = tag.replace(/\b\w/g, (c) => c.toUpperCase())
 
   // SQL-level tag filtering — fetches only matching recipes, not all 30+
-  const recipes = await getPublishedRecipesByTag(tag)
+  const matching = await getPublishedRecipesByTag(tag)
+  // Cards and ItemList must follow the same order. Keep the other categories unchanged.
+  const recipes = slug === "orzo"
+    ? [...matching].sort((a, b) =>
+        (parseDurationMinutes(a.totalTime) ?? Infinity) - (parseDurationMinutes(b.totalTime) ?? Infinity))
+    : matching
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -242,8 +243,8 @@ export default async function CategoryPage({
               // flagged the old template as scaled-content pattern 2026-08-05).
               <p>
                 {recipes.length === 1
-                  ? `This ${tag.toLowerCase()} recipe is scaled for two people — tested at two-serving size with no leftovers and no wasted ingredients.`
-                  : `${recipes.length} ${tag.toLowerCase()} recipes scaled for two people — tested at two-serving size, no leftovers, no waste.`
+                  ? `This ${tag.toLowerCase()} recipe is scaled for two people — check the ingredient list before shopping.`
+                  : `${recipes.length} ${tag.toLowerCase()} recipes scaled for two people — compare total times before choosing.`
                   }
               </p>
             )}

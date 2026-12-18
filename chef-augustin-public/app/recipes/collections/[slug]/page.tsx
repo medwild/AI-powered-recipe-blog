@@ -1,3 +1,4 @@
+import { parseDurationMinutes, fromIsoDuration } from "@/lib/utils/duration"
 /**
  * /recipes/collections/[slug] — Clean cluster hub URLs (v14.4)
  *
@@ -96,13 +97,11 @@ export default async function ClusterPage({
     matchesClusterTags((r.tags ?? []) as string[], clusterPatterns),
   )
 
-  // Stats
-  const totalTimeMinutes = displayRecipes.reduce((sum, r) => {
-    const match = (r.totalTime ?? "").match(/(\d+)/)
-    return sum + (match ? parseInt(match[1], 10) : 25)
-  }, 0)
-  const avgTime = displayRecipes.length > 0
-    ? Math.round(totalTimeMinutes / displayRecipes.length)
+  const durations = displayRecipes
+    .map((recipe) => parseDurationMinutes(recipe.totalTime))
+    .filter((minutes): minutes is number => minutes !== null && minutes > 0)
+  const avgTime = durations.length
+    ? Math.round(durations.reduce((sum, time) => sum + time, 0) / durations.length)
     : null
 
   // Sibling clusters for cross-linking
@@ -141,7 +140,7 @@ export default async function ClusterPage({
             </span>
             {avgTime ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground">
-                ~{avgTime} min avg
+                ~{fromIsoDuration(`PT${Math.floor(avgTime / 60)}H${avgTime % 60}M`)} avg
               </span>
             ) : null}
           </div>

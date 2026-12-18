@@ -12,7 +12,7 @@ import path from "node:path"
 import { NextRequest } from "next/server"
 import nextConfig from "../next.config.mjs"
 import { GET as recettesRedirectGet } from "../app/recettes/[slug]/route"
-import { computeSnapshotContentHash, type PublicSnapshotPayload } from "./public-snapshot-schema"
+import { computeSnapshotContentHash, validatePublicSnapshot, type PublicSnapshotPayload } from "./public-snapshot-schema"
 import {
   APPROVED_REDIRECT_DESTINATION,
   AUTHORIZED_ORPHANED_CATEGORY_REDIRECTS,
@@ -58,9 +58,9 @@ async function main() {
   assert.equal(contract.contractVersion, EXPECTED_CONTRACT_VERSION)
   assert.equal(contract.restrictedRecipes.map((r) => r.id).join(","), "14,15,33,41")
   assert.equal(contract.autoDeactivateOnDeadline, false)
-  assert.equal(snapshot.recipes.length, 48)
+  assert.equal(snapshot.recipes.length, snapshot.counts.recipes)
   assert.equal(snapshot.articles.length, 1)
-  assert.equal(snapshot.categories.length, 137)
+  assert.equal(snapshot.categories.length, snapshot.counts.categories)
   assert.equal(Object.keys(snapshot.ratingsByRecipeId).length, 6)
 
   // 2. Reject snapshot if ANY restricted ID [14, 15, 33, 41] is reintroduced
@@ -119,17 +119,49 @@ async function main() {
     )
   }
 
-  // 6. Reject snapshot with stale recipe count (e.g., 47 or 52)
+  // Exercise growth in memory even after the pilot has been released.
   {
-    const clone = structuredClone(snapshot)
-    clone.recipes.pop()
-    clone.counts.recipes = clone.recipes.length
-    clone.contentHash = computeSnapshotContentHash(clone)
-    assert.throws(
-      () => assertSnapshotSafeAgainstContainment(clone, contract),
-      /SAFETY_CONTAINMENT_COUNT_MISMATCH/,
-      "Must reject unexpected recipe count while Track A containment is active",
-    )
+    const expanded = structuredClone(snapshot)
+    const slug = "chickpea-curry-for-two-tomato-based-no-coconut-milk-one-can"
+    if (!expanded.recipes.some(r => r.slug === slug)) {
+      const tags = ["budget meals", "chickpea curry", "no coconut milk", "vegetarian"]
+      expanded.recipes.push({ ...expanded.recipes[0], id: 99999, slug, tags })
+      expanded.categories = [...new Set([...expanded.categories, ...tags])].sort()
+      expanded.counts.categories = expanded.categories.length
+      expanded.counts.recipes = expanded.recipes.length
+    }
+    expanded.contentHash = computeSnapshotContentHash(expanded)
+    assertSnapshotSafeAgainstContainment(expanded, contract)
+
+    const pilot = expanded.recipes.find(r => r.slug === slug)!
+    const image = `https://res.cloudinary.com/example/images/v123/recipes/reviewed/${"a".repeat(64)}/curry.webp`
+    for (const url of [image, image.replace("https:", "http:"), image.replace(".com/", ".com.invalid/"), image.replace("reviewed", "other")]) {
+      pilot.heroImageUrl = url
+      expanded.contentHash = computeSnapshotContentHash(expanded)
+      assert.equal(validatePublicSnapshot(expanded).ok, url === image)
+    }
+    pilot.heroImageUrl = image
+    expanded.contentHash = computeSnapshotContentHash(expanded)
+
+    function rejectChange(change: (s: PublicSnapshotPayload) => void) {
+      const modified = structuredClone(expanded)
+      change(modified)
+      modified.contentHash = computeSnapshotContentHash(modified)
+      assert.throws(() => assertSnapshotSafeAgainstContainment(modified, contract),
+        /SAFETY_CONTAINMENT_(COUNT_MISMATCH|VIOLATION)/)
+    }
+    rejectChange(s => { s.counts.recipes-- })
+    rejectChange(s => { s.recipes = s.recipes.filter(r => r.id !== 1); s.counts.recipes-- })
+    rejectChange(s => { s.recipes.find(r => r.id === 1)!.slug = "replacement" })
+    rejectChange(s => { s.recipes.find(r => r.slug === slug)!.slug = "unreviewed" })
+    rejectChange(s => { s.recipes.find(r => r.slug === slug)!.id = 1 })
+    rejectChange(s => { s.recipes.find(r => r.slug === slug)!.slug = s.recipes.find(r => r.id === 1)!.slug })
+    rejectChange(s => { s.categories[0] = "unrelated" })
+    rejectChange(s => { s.categories.pop(); s.counts.categories-- })
+    for (const target of contract.restrictedRecipes) {
+      rejectChange(s => { s.recipes.find(r => r.slug === slug)!.id = target.id })
+      rejectChange(s => { s.recipes.find(r => r.slug === slug)!.slug = target.slug })
+    }
   }
 
   // 7. Redirect verification in next.config.mjs & /recettes/[slug] resolver

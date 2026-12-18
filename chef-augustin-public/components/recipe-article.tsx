@@ -25,7 +25,7 @@ export async function RecipeArticle({ recipe }: { recipe: Recipe }) {
       <RecipeActionBar title={recipe.title} />
 
       {/* Section 4: Instructions — numbered steps */}
-      <RecipeInstructions instructions={recipe.instructions ?? []} />
+      <RecipeInstructions slug={recipe.slug} instructions={recipe.instructions ?? []} />
 
       {/* Section 5: Article Body — markdown FAQ, tips, nutrition */}
       <RecipeArticleBody contentMarkdown={recipe.contentMarkdown} ingredients={recipe.ingredients} instructions={recipe.instructions} title={recipe.title} />

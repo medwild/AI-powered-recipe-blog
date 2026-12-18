@@ -26,12 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "All Recipes for Two — Easy Weeknight Dinners",
     description:
-      "Simple, small-batch recipes for two — tested, scaled for two, ready tonight.",
+      "Simple, small-batch recipes for two — scaled for two, ready tonight.",
     alternates: { canonical: "/recipes" },
     openGraph: {
       title: "All Recipes for Two | Chef Augustin",
       description:
-        "Simple, small-batch recipes for two — tested, scaled for two, ready tonight.",
+        "Simple, small-batch recipes for two — scaled for two, ready tonight.",
       type: "website",
       url: "/recipes", // audit 2026-08-08 P2-10
     },

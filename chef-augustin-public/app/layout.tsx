@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: '%s | Chef Augustin',
   },
   description:
-    'Simple small-batch dinner recipes for two people. Chef Augustin Lefèvre shares practical weeknight meals with clear portions and tested techniques.',
+    'Simple small-batch dinner recipes for two people. Chef Augustin Lefèvre shares practical weeknight meals with clear portions and step-by-step instructions.',
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || 'https://www.chefaugustin.com',
   ),
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: 'Chef Augustin',
     title: 'Chef Augustin — Small-Batch Dinner Recipes for Two',
     description:
-      'Simple small-batch dinner recipes for two people. Practical weeknight meals from a French-trained chef.',
+      'Simple small-batch dinner recipes for two people. Practical weeknight meals inspired by French cooking.',
     url: '/',
     images: [
       {

@@ -1,7 +1,7 @@
 // lib/hub-content.ts
 // Topical map — level 2: category hubs for the 11 collection keywords whose
 // SERP intent is GUIDE/IDEAS (verified by SERP research 2026-08-04). Each hub
-// curates EXISTING recipes by tags (deterministic — no hallucinated links).
+// uses explicit recipe selections, resolved against the public catalog.
 // 10 generic "dinner for two" hubs consolidated into 2 survivors on 2026-08-20
 // (cannibalization fix: easy-dinner-ideas-for-two + recipes-for-two retained).
 
@@ -12,8 +12,8 @@ export interface Hub {
   metaTitle: string
   metaDescription: string
   intro: string[]
-  /** Tags used to curate existing recipes into this hub (intersection match). */
-  curateTags: string[]
+  /** Omit for planning guides that make no recipe suitability claims. */
+  recipeSlugs?: string[]
   /** Hero image (Cloudinary) — used on collection cards + hub pages. */
   heroImageUrl: string
 }
@@ -22,147 +22,178 @@ export const HUBS: Hub[] = [
   {
     slug: "easy-dinner-ideas-for-two",
     category: "guides",
-    title: "Easy Dinner Ideas for Two",
-    metaTitle: "Easy Dinner Ideas for Two (30-Minute Meals)",
-    metaDescription:
-      "Quick, easy dinner ideas for two people — one-pan meals, 30-minute dinners, and small-batch favorites from Chef Augustin.",
+    title: "Easy Dinner Ideas for Two in 30 Minutes or Less",
+    metaTitle: "Easy Dinner Ideas for Two in 30 Minutes or Less",
+    metaDescription: "Pick a dinner for two by the time you have. Compare quick pasta, vegetable stir-fry, chicken bowls and seafood with total times up to 30 minutes.",
     intro: [
-      "Cooking for two doesn't mean cooking twice the work. The best dinners for two are the ones that come together in a single pan, use ingredients you already have, and don't leave you with a week of leftovers.",
-      "These are our favorite easy dinner ideas for two — every one of them is a complete meal that scales naturally to two servings, most in 30 minutes or less.",
+      "Have 20 minutes? Start with garlic butter chicken pasta. If you have a few minutes more, compare the stir-fry and rice bowls. Check for ingredients that need thawing before you start.",
+      "With half an hour, look for the shrimp skillet or gnocchi. Set the table and measure the sauce ingredients before heating the pan.",
     ],
-    curateTags: ["dinner for two", "easy", "one-pan", "30-minute", "weeknight"],
+    recipeSlugs: [
+      "garlic-butter-chicken-pasta-for-two",
+      "vegetable-stir-fry-for-two",
+      "easy-chicken-rice-bowls-for-two",
+      "easy-beef-ramen-noodle-recipes",
+      "easy-dinner-recipes-for-two",
+      "one-pan-gnocchi-for-two",
+      "creamy-spinach-pasta-for-two",
+      "salmon-orzo-with-dill-and-capers-for-two",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279107/recipes/collections-easy-dinner-ideas-for-two.jpg",
   },
   {
     slug: "romantic-dinner-ideas-for-two",
     category: "idees",
-    title: "Romantic Dinner Ideas for Two",
-    metaTitle: "Romantic Dinner Ideas for Two",
-    metaDescription:
-      "Romantic dinners for two to make at home — date-night recipes that feel restaurant-worthy without the stress or the bill.",
+    title: "Date Night Dinners for Two",
+    metaTitle: "Date Night Dinners for Two",
+    metaDescription: "Choose a date night dinner for two by how much time you want to spend at the stove, from baked ziti to a last-minute steak sear.",
     intro: [
-      "A romantic dinner at home is about the gesture — a meal made just for the two of you, with a little extra care. These romantic dinner ideas are date-night recipes that feel impressive enough for an occasion and simple enough for a weeknight.",
+      "For time away from the stove, pick baked ziti. For a shared cooking project, take turns stirring risotto while the other person makes a salad.",
+      "Steak and shrimp are best finished just before serving. Set out warm plates and prepare any sides first.",
     ],
-    curateTags: ["romantic", "date night", "dinner for two"],
+    recipeSlugs: [
+      "romantic-dinner-for-two-at-home",
+      "mushroom-risotto-for-two",
+      "steak-dinner-ideas-for-2",
+      "easy-dinner-recipes-for-two",
+      "lemon-butter-chicken-pasta-for-two",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279120/recipes/collections-romantic-dinner-ideas-for-two.jpg",
   },
   {
     slug: "slow-cooker-recipes-for-two",
     category: "guides",
-    title: "Slow Cooker Recipes for Two",
-    metaTitle: "Slow Cooker Recipes for Two (Small-Batch Crockpot Dinners)",
-    metaDescription:
-      "Slow cooker recipes sized for two — small-batch crockpot dinners that don't drown you in leftovers. Set it and forget it.",
+    title: "How to Plan a Slow Cooker Dinner for Two",
+    metaTitle: "How to Plan a Slow Cooker Dinner for Two",
+    metaDescription: "Plan a small slow cooker dinner around the size of your crock, time on low and any last-minute steps for rice, gravy or pasta.",
     intro: [
-      "A slow cooker is the ultimate hands-off dinner — but most recipes are sized for a family of six. These small-batch slow cooker recipes for two use a 2-quart crockpot so you get perfectly portioned dinners, not a week of leftovers.",
+      "Start with the capacity listed in the recipe. Check the fill guidance for your appliance before scaling a large recipe down to a two-serving batch.",
+      "Work backward from dinner. Allow time for the final steps, especially when pasta or rice needs to finish cooking before you serve.",
     ],
-    curateTags: ["slow cooker", "crockpot", "dinner for two"],
+    recipeSlugs: [
+      "2-qt-slow-cooker-recipes",
+      "slow-cooker-chicken-rice-for-two",
+      "easy-slow-cooker-pasta-recipes",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279122/recipes/collections-slow-cooker-recipes-for-two.jpg",
   },
   {
     slug: "recipes-for-two",
     category: "guides",
-    title: "Recipes for Two",
-    metaTitle: "Recipes for Two (Small-Batch Dinner Collection)",
-    metaDescription:
-      "Our collection of recipes for two — small-batch dinners, desserts, and sides from Chef Augustin, all scaled for two servings.",
+    title: "Recipes for Two and How to Scale a Meal",
+    metaTitle: "Recipes for Two and How to Scale a Meal",
+    metaDescription: "Learn how to scale a dinner for two, choose the right pan and use the rest of a package in a second meal.",
     intro: [
-      "Welcome to our recipes for two — the full collection of small-batch cooking. Every recipe here is scaled for two servings, tested in a home kitchen, and designed to minimize waste.",
+      "Start with the pan. Half a batch in the original skillet leaves a shallow layer of sauce that reduces faster. Choose a smaller pan while keeping enough space to brown the food.",
+      "For two dinners from one shopping trip, pair the spinach pasta with garlic butter chicken bites to use the remaining greens. For a weekend menu, pair the mashed potatoes with steak.",
     ],
-    curateTags: ["dinner for two", "small batch"],
+    recipeSlugs: [
+      "creamy-spinach-pasta-for-two",
+      "easy-and-healthy-dinner-recipes-for-two",
+      "creamy-mashed-potatoes-for-two",
+      "steak-dinner-ideas-for-2",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279120/recipes/collections-recipes-for-two.jpg",
   },
   {
     slug: "easy-whole30-recipes",
     category: "guides",
-    title: "Easy Whole30 Recipes",
-    metaTitle: "Easy Whole30 Recipes (Compliant Dinners for Two)",
-    metaDescription:
-      "Easy Whole30-compliant recipes — small-batch dinners that follow the Whole30 rules without sacrificing flavor.",
+    title: "Whole30 Dinner Planning for Two",
+    metaTitle: "Whole30 Dinner Planning for Two",
+    metaDescription: "Read labels for broth, tomatoes and seasoning blends before making a chicken skillet for two during Whole30.",
     intro: [
-      "Eating Whole30 doesn't mean eating boring. These compliant recipes skip sugar, grains, dairy, and legumes — while still delivering dinners you'll actually look forward to.",
+      "For the chicken skillet below, check the chicken for a marinade and read the ingredients on your broth and canned tomatoes. Products with the same name can contain different ingredients.",
+      "Compare each label with the current rules for your program. A recipe name cannot confirm the products in your pantry.",
     ],
-    curateTags: ["whole30", "dinner for two", "easy"],
+    recipeSlugs: [
+      "whole30-chicken-skillet-tomatoes-garlic",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279114/recipes/collections-easy-whole30-recipes.jpg",
   },
   {
     slug: "easy-carnivore-recipes",
     category: "guides",
-    title: "Easy Carnivore Recipes",
-    metaTitle: "Easy Carnivore Recipes (Meat-Based Dinners for Two)",
-    metaDescription:
-      "Easy carnivore diet recipes — meat-based, zero-carb dinners for two that are simple and satisfying.",
+    title: "How to Read a Carnivore Dinner Recipe",
+    metaTitle: "How to Read a Carnivore Dinner Recipe",
+    metaDescription: "Check ingredients beyond the main cut of meat, including marinades, compound butters, spice blends and cooking liquids.",
     intro: [
-      "The carnivore diet is simple by design — meat, salt, water. These recipes keep it interesting with different cuts, cooking methods, and seasonings, all sized for two.",
+      "A steak dinner can include garlic butter, vegetables and a wine reduction. Read the full method as well as the ingredient list. Look for sauces added after cooking and check pre-seasoned cuts at the store.",
+      "This is a label-reading guide. We have no verified collection for this dietary pattern. Discuss restrictive eating plans with a registered dietitian before making changes.",
     ],
-    curateTags: ["carnivore", "dinner for two", "easy"],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279107/recipes/collections-easy-carnivore-recipes.jpg",
   },
   {
     slug: "easy-low-fodmap-recipes",
     category: "guides",
-    title: "Easy Low FODMAP Recipes",
-    metaTitle: "Easy Low FODMAP Recipes (IBS-Friendly Dinners for Two)",
-    metaDescription:
-      "Easy low FODMAP recipes — IBS-friendly dinners for two with ingredients that are gentle on your gut.",
+    title: "Low FODMAP Meal Planning for Two",
+    metaTitle: "Low FODMAP Meal Planning for Two",
+    metaDescription: "Check portion sizes and hidden ingredients in packaged broth, sauces and spice blends when planning a low FODMAP meal for two.",
     intro: [
-      "Low FODMAP cooking is about choosing the right ingredients, not eating less flavor. These recipes stick to low-FODMAP ingredients and portion sizes that work for two.",
+      "Start with the amount each person will eat. Divide the full batch by the actual yield, then compare each portion with a current food reference recommended by your dietitian.",
+      "Check packaged broth and spice blends for onion and garlic. Record the brand and portion when discussing a meal with your dietitian. We have not verified individual recipes for low FODMAP serving sizes.",
     ],
-    curateTags: ["low fodmap", "dinner for two", "easy"],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279109/recipes/collections-easy-low-fodmap-recipes.jpg",
   },
   {
     slug: "easy-ibs-dinner-recipes",
     category: "guides",
-    title: "Easy IBS Dinner Recipes",
-    metaTitle: "Easy IBS Dinner Recipes (Low FODMAP Dinners for Two)",
-    metaDescription:
-      "Easy dinner recipes for IBS — low FODMAP, gentle-on-the-gut dinners for two that are simple to make.",
+    title: "Planning Dinner for Two With IBS",
+    metaTitle: "Planning Dinner for Two With IBS",
+    metaDescription: "Plan a shared dinner around individual tolerances and keep a simple record of ingredients and portions to discuss with your clinician.",
     intro: [
-      "Living with IBS doesn't mean giving up good dinners. These recipes focus on low-FODMAP ingredients and simple preparation — the kind of meals that are easy on your gut and your schedule.",
+      "People with IBS can tolerate different foods. Agree on a base that works for both diners and keep optional toppings separate. Write down the ingredients in prepared sauces so each person can make an informed choice.",
+      "If you track symptoms with a clinician, record portion size and meal timing alongside the ingredients. This guide does not certify individual dishes as suitable for IBS.",
     ],
-    curateTags: ["low fodmap", "ibs", "dinner for two"],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279108/recipes/collections-easy-ibs-dinner-recipes.jpg",
   },
   {
     slug: "easy-lactose-free-dinner-recipes",
     category: "guides",
-    title: "Easy Lactose-Free Dinner Recipes",
-    metaTitle: "Easy Lactose-Free Dinners for Two",
-    metaDescription:
-      "Easy lactose-free dinner recipes — dairy-free dinners for two that are creamy, comforting, and completely lactose-free.",
+    title: "Planning a Lactose-Free Dinner for Two",
+    metaTitle: "Planning a Lactose-Free Dinner for Two",
+    metaDescription: "Check dairy ingredients in broth and seasonings and learn how lactose-free and dairy-free labels differ when cooking for two.",
     intro: [
-      "Cooking lactose-free doesn't mean cooking without creaminess. These dinners for two swap dairy for smart alternatives — while keeping the texture and flavor you want.",
+      "Lactose-free milk can still contain milk proteins. A lactose-free label alone does not establish that a food is safe for someone with a milk allergy.",
+      "The skillet below uses olive oil and tomatoes. Check the labels on the broth and frozen vegetables for added dairy and avoid finishing with ordinary cream if you need a lactose-free meal.",
     ],
-    curateTags: ["lactose free", "dairy free", "dinner for two"],
+    recipeSlugs: [
+      "whole30-chicken-skillet-tomatoes-garlic",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279109/recipes/collections-easy-lactose-free-dinner-recipes.jpg",
   },
   {
     slug: "easy-meals-for-beginners",
     category: "guides",
-    title: "Easy Meals for Beginners",
-    metaTitle: "Easy Meals for Beginners (Simple Cooking for Two)",
-    metaDescription:
-      "Easy meals for beginner cooks — simple, foolproof recipes for two with clear steps and minimal equipment.",
+    title: "Easy Meals for Beginners Cooking for Two",
+    metaTitle: "Easy Meals for Beginners Cooking for Two",
+    metaDescription: "Practice a single kitchen skill at a time with a vegetable stir-fry, stovetop mac and cheese and a skillet gnocchi dinner.",
     intro: [
-      "New to cooking for two? Start here. These are the easiest meals to master — short ingredient lists, forgiving techniques, and results that feel like a win even on a first try.",
+      "Start with the stir-fry to practice cutting vegetables into even pieces. Prepare the sauce first so you can focus on the pan once it is hot.",
+      "Next, try mac and cheese to practice gentle heat. For gnocchi, pat the pieces dry and let the underside turn golden before stirring.",
     ],
-    curateTags: ["easy", "beginner", "dinner for two", "one-pan"],
+    recipeSlugs: [
+      "vegetable-stir-fry-for-two",
+      "mac-and-cheese-for-2",
+      "one-pan-gnocchi-for-two",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279111/recipes/collections-easy-meals-for-beginners.jpg",
   },
   {
     slug: "baking-for-2",
     category: "guides",
-    title: "Baking for 2",
-    metaTitle: "Baking for 2 (Small-Batch Bakes & Oven Dishes)",
-    metaDescription:
-      "Baking for 2 — small-batch oven bakes, puff-pastry pot pies, and skillet-to-oven favorites scaled cleanly for two servings.",
+    title: "Small-Batch Oven Dinners for Two",
+    metaTitle: "Small-Batch Oven Dinners for Two",
+    metaDescription: "Choose a small baking dish for two and compare a puff pastry chicken pot pie, baked ziti, lasagna and stuffed peppers.",
     intro: [
-      "Baking for two is the art of the small batch — a compact baking dish, a small skillet-to-oven pan, and recipes that don't assume you're feeding a crowd. These are our favorite small-batch bakes.",
-      "The recipes here are scaled so the bake fits the occasion: puff-pastry-topped chicken pot pie baked in a compact dish, small-batch skillet lasagna, and stuffed peppers with clean portion math and reliable oven timing.",
-      "Small-batch baking changes the math in ways that matter — smaller vessels heat through faster, sauces reduce cleanly without drying out, and every recipe spells out exact pan sizes and internal temperatures so dinner comes out right the first time.",
+      "Choose a dish that keeps the filling close to the depth in the recipe. A shallow layer dries at the edges while a deeper filling can take longer to heat through.",
+      "For a crisp pastry top, follow the pot pie instructions. For browned cheese, try baked ziti or lasagna. Check that any skillet and handle are oven-safe before transferring them.",
     ],
-    curateTags: ["baking", "small batch", "dessert"],
+    recipeSlugs: [
+      "chicken-pot-pie-for-2",
+      "romantic-dinner-for-two-at-home",
+      "easy-lasagna-recipe",
+      "stuffed-peppers-for-two",
+    ],
     heroImageUrl: "https://res.cloudinary.com/dpgm5gata/image/upload/f_auto,q_auto/v1786279103/recipes/collections-baking-for-2.jpg",
   },
 ]

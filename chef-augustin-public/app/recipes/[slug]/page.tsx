@@ -1,3 +1,6 @@
+import { recipeCuisine } from "../../../lib/recipe-cuisine"
+import { recipeCover } from "@/lib/recipe-covers"
+import { stepImageUrl } from "@/lib/step-photos"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -33,6 +36,7 @@ export async function generateMetadata({
     // absente servait 200 + noindex (Google: "Exclue par noindex").
     notFound()
   }
+  const cover = recipeCover(recipe.slug)
   return {
     title: recipe.metaTitle || recipe.title,
     description: recipe.metaDescription || recipe.excerpt || undefined,
@@ -44,42 +48,15 @@ export async function generateMetadata({
       description: recipe.metaDescription || recipe.excerpt || undefined,
       type: "article",
       url: `/recipes/${recipe.slug}`, // audit 2026-08-08 P2-10 (og:url → homepage sinon)
-      images: recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
+      images: cover ? [{ url: cover.social, alt: cover.alt }] : recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: recipe.metaTitle || recipe.title,
       description: recipe.metaDescription || recipe.excerpt || undefined,
-      images: recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
+      images: cover ? [{ url: cover.social, alt: cover.alt }] : recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
     },
   }
-}
-
-// Cuisine mapping — the mega-skill fills recipeCuisine with tag-like values
-// ("Easy Weeknight Dinners for Two") instead of a valid cuisine ("American").
-// Derive it deterministically from tags instead; "American" is the default
-// position (easy weeknight dinners), overridden when a tag names a cuisine.
-const CUISINE_TAGS: Record<string, string> = {
-  italian: "Italian",
-  french: "French",
-  mexican: "Mexican",
-  asian: "Asian",
-  chinese: "Chinese",
-  japanese: "Japanese",
-  indian: "Indian",
-  mediterranean: "Mediterranean",
-  thai: "Thai",
-  spanish: "Spanish",
-  greek: "Greek",
-}
-
-function deriveCuisine(tags: string[] | null | undefined): string {
-  for (const tag of tags ?? []) {
-    for (const [key, cuisine] of Object.entries(CUISINE_TAGS)) {
-      if (tag.includes(key)) return cuisine
-    }
-  }
-  return "American"
 }
 
 function RecipeJsonLd({
@@ -91,6 +68,8 @@ function RecipeJsonLd({
   ratingAvg: number | null
   ratingCount: number
 }) {
+  const cover = recipeCover(recipe.slug)
+  const images = cover?.images ?? (recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined)
   const base = (recipe.jsonLd as Record<string, unknown>) ?? {}
 
   // v5.2+ pipeline: @graph container with Recipe + BlogPosting + FAQPage + BreadcrumbList
@@ -104,8 +83,9 @@ function RecipeJsonLd({
         if (!type) return true
         // Breadcrumbs component already emits BreadcrumbList globally — skip to avoid duplicate
         if (type === "BreadcrumbList") return false
-        if (seenTypes.has(type)) return false // skip duplicates
-        seenTypes.add(type)
+        const key = type === "ImageObject" ? JSON.stringify([type, node.contentUrl ?? node["@id"] ?? node.url]) : type
+        if (seenTypes.has(key)) return false
+        seenTypes.add(key)
         return true
       })
       .map((node) => {
@@ -118,9 +98,7 @@ function RecipeJsonLd({
             ...author,
             url: author.url || `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefaugustin.com"}/about`,
           },
-          image: (node.image === "<placeholder>" || !node.image)
-            ? (recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined)
-            : node.image,
+          image: cover?.images ?? (node.image === "<placeholder>" || !node.image ? images : node.image),
           mainEntity: { "@id": "#recipe" },
           datePublished: recipe.publishedAt?.toISOString(),
           dateModified: recipe.updatedAt?.toISOString(),
@@ -132,9 +110,6 @@ function RecipeJsonLd({
         }
       }
       if (node["@type"] === "Recipe") {
-        // recipeCuisine is overridden deterministically below (deriveCuisine) —
-        // the LLM value is dropped because the mega-skill fills it with tag-like
-        // values ("Easy Weeknight Dinners for Two") instead of a valid cuisine.
         const cleanNode = node as Record<string, unknown>
         // author is a required property for Google Recipe rich results; the LLM
         // sometimes omits it from the Recipe node (it lives on BlogPosting only).
@@ -149,15 +124,15 @@ function RecipeJsonLd({
             : { "@type": "Person", name: "Chef Augustin Lefèvre", url: `${SITE}/about` },
           name: recipe.title,
           description: recipe.metaDescription || recipe.excerpt || undefined,
-          image: recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
+          image: images,
           datePublished: recipe.publishedAt?.toISOString(),
           dateModified: recipe.updatedAt?.toISOString() || node.dateModified,
           recipeYield: recipe.servings || node.recipeYield || undefined,
           keywords: (recipe.tags ?? []).join(", ") || recipe.keyword,
           // Single category value (schema.org expects one category, not a
           // comma-joined tag list redundant with keywords) — audit 2026-08-08 P2-11
-          recipeCategory: recipe.tags?.[0] || undefined,
-          recipeCuisine: deriveCuisine(recipe.tags),
+          recipeCategory: node.recipeCategory === "Main Course" ? node.recipeCategory : recipe.tags?.[0] || undefined,
+          recipeCuisine: recipeCuisine(recipe.tags, node.recipeCuisine),
           ...(ratingAvg !== null && ratingCount > 0 ? {
             aggregateRating: {
               "@type": "AggregateRating",
@@ -173,10 +148,7 @@ function RecipeJsonLd({
           recipeInstructions: (recipe.instructions ?? []).map((s) => ({
             "@type": "HowToStep",
             position: s.step,
-            // GSC enrichissement « image/video dans recipeInstructions » (non critique) :
-            // chaque étape doit porter une image. Fix rapide 24/08 : image hero sur toutes
-            // les étapes (photo du plat — honnête). Upgrade futur : image distincte/étape.
-            image: recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
+            image: stepImageUrl(recipe.slug, s),
             // GSC « Champ url manquant dans recipeInstructions » : url = ancre réelle
             // #step-N (id posé par components/recipe-instructions.tsx).
             url: `${SITE}/recipes/${recipe.slug}#step-${s.step}`,
@@ -214,7 +186,7 @@ function RecipeJsonLd({
     "@type": "Recipe",
     name: recipe.title,
     description: recipe.metaDescription || recipe.excerpt || undefined,
-    image: recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
+    image: images,
     datePublished: recipe.publishedAt?.toISOString(),
     author: base.author ?? {
       "@type": "Person",
@@ -222,7 +194,7 @@ function RecipeJsonLd({
     },
     recipeYield: recipe.servings || base.recipeYield || undefined,
     recipeCategory: (recipe.tags ?? []).slice(0, 3).join(", ") || undefined,
-    recipeCuisine: deriveCuisine(recipe.tags),
+    recipeCuisine: recipeCuisine(recipe.tags),
     keywords: (recipe.tags ?? []).join(", ") || recipe.keyword,
     recipeIngredient: (recipe.ingredients ?? []).map((i) =>
       [i.quantity, i.name].filter(Boolean).join(" "),
@@ -230,7 +202,7 @@ function RecipeJsonLd({
     recipeInstructions: (recipe.instructions ?? []).map((s) => ({
       "@type": "HowToStep",
       position: s.step,
-      image: recipe.heroImageUrl ? [recipe.heroImageUrl] : undefined,
+      image: stepImageUrl(recipe.slug, s),
       // GSC « Champ url manquant dans recipeInstructions » — ancre réelle #step-N
       url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefaugustin.com"}/recipes/${recipe.slug}#step-${s.step}`,
       text: s.text,

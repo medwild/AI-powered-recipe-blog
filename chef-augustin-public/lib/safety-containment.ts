@@ -14,6 +14,8 @@
  * - Rejects any snapshot containing restricted recipe IDs, slugs, ratings, or linked articles.
  */
 
+import permittedRoutes from "./permitted-recipe-additions.json"
+import baseline from "./contained-baseline.json"
 import fs from "node:fs"
 import path from "node:path"
 import type { PublicSnapshotPayload } from "./public-types"
@@ -445,10 +447,31 @@ export function assertSnapshotSafeAgainstContainment(
   }
 
   const expected = EXPECTED_CONTAINED_COUNTS
-  if (snapshot.recipes.length !== expected.recipes || snapshot.counts.recipes !== expected.recipes) {
-    throw new Error(
-      `SAFETY_CONTAINMENT_COUNT_MISMATCH: Expected ${expected.recipes} recipes under Scenario ${contract.scenario}, got recipes.length=${snapshot.recipes.length}, counts.recipes=${snapshot.counts.recipes}.`,
-    )
+  // Freeze the original identities, not the size of future releases.
+  const recipes = new Map(snapshot.recipes.map(r => [r.id, r.slug]))
+  const original = Object.entries(baseline.recipes)
+  if (
+    original.length !== expected.recipes ||
+    snapshot.counts.recipes !== snapshot.recipes.length ||
+    recipes.size !== snapshot.recipes.length ||
+    new Set(recipes.values()).size !== recipes.size ||
+    original.some(([id, slug]) => recipes.get(Number(id)) !== slug)
+  ) {
+    throw new Error("SAFETY_CONTAINMENT_COUNT_MISMATCH: Missing or replaced baseline recipe, duplicate identity or inconsistent count.")
+  }
+
+  // Extend only with reviewed routes. This does not publish or export a draft.
+  const permittedAdditions = new Set(permittedRoutes)
+  const categories = new Set(baseline.categories)
+  if (categories.size !== expected.categories) {
+    throw new Error("SAFETY_CONTAINMENT_COUNT_MISMATCH: Invalid category baseline.")
+  }
+  for (const recipe of snapshot.recipes) {
+    if (Object.hasOwn(baseline.recipes, recipe.id)) continue
+    if (!Number.isSafeInteger(recipe.id) || recipe.id <= 0 || !permittedAdditions.has(recipe.slug)) {
+      throw new Error("SAFETY_CONTAINMENT_VIOLATION: Unexpected recipe addition.")
+    }
+    for (const tag of recipe.tags) categories.add(tag)
   }
   if (
     snapshot.articles.length !== expected.articles ||
@@ -467,11 +490,13 @@ export function assertSnapshotSafeAgainstContainment(
     )
   }
   if (
-    snapshot.categories.length !== expected.categories ||
-    snapshot.counts.categories !== expected.categories
+    snapshot.categories.length !== categories.size ||
+    snapshot.counts.categories !== categories.size ||
+    new Set(snapshot.categories).size !== categories.size ||
+    snapshot.categories.some(category => !categories.has(category))
   ) {
     throw new Error(
-      `SAFETY_CONTAINMENT_COUNT_MISMATCH: Expected ${expected.categories} categories, got ${snapshot.categories.length}.`,
+      `SAFETY_CONTAINMENT_COUNT_MISMATCH: Expected the ${categories.size} baseline and additional categories, got ${snapshot.categories.length}.`,
     )
   }
 }

@@ -31,7 +31,7 @@ function sanitizeBold(md: string): string {
   })
 }
 
-function stripDuplicateSections(
+export function stripDuplicateSections(
   md: string,
   hasIngredients: boolean,
   hasInstructions: boolean,
@@ -49,6 +49,8 @@ function stripDuplicateSections(
 
     // Any heading level (H2-H6) — dedupe + skip hero-covered sections.
     if (/^#{2,6}\s+/.test(line)) {
+      // Nested numbered steps are already displayed in the illustrated list.
+      if (skipping && hasInstructions && /^#{3,6}\s+Step\s+\d+\b/i.test(line)) continue
       const hText = line.replace(/^#{2,6}\s+/, "").trim().toLowerCase()
 
       // Skip if this heading matches the recipe title (avoids H1/H2 duplicate)

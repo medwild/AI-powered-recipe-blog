@@ -116,10 +116,13 @@ function isValidIsoTimestamp(v: unknown): v is string {
   return typeof v === "string" && ISO_DATE_REGEX.test(v) && !Number.isNaN(Date.parse(v))
 }
 
-function isValidCloudinaryUrl(v: string): boolean {
+export function isValidCloudinaryUrl(v: string): boolean {
   try {
     const parsed = new URL(v)
-    return parsed.protocol === "https:" && parsed.hostname === "res.cloudinary.com" && parsed.pathname.includes("/upload/")
+    if (parsed.origin !== "https://res.cloudinary.com" || parsed.username || parsed.password) return false
+    // Cloudinary SEO suffixes use /images/ instead of /image/upload/.
+    return parsed.pathname.includes("/upload/") ||
+      /^\/[\w-]+\/images\/v\d+\/recipes\/reviewed\/[a-f0-9]{64}\/[a-z0-9-]+\.webp$/.test(parsed.pathname)
   } catch {
     return false
   }

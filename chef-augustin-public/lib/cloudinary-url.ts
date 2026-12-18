@@ -10,6 +10,9 @@
  */
 export function cloudinaryUrl(url: string | null | undefined, width: number): string {
   if (!url) return "/placeholder.svg"
+  // Keep local previews on the current host, including recipe cards.
+  const localCover = url.match(/(\/recipe-covers\/[a-z0-9-]+)-portrait\.webp$/)
+  if (localCover) return localCover[1] + (width <= 800 ? "-card.webp" : "-portrait.webp")
   const parts = url.split("/")
   const uploadIdx = parts.indexOf("upload")
   if (uploadIdx === -1) return url

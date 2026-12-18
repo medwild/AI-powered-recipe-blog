@@ -65,7 +65,9 @@ export async function ArticleDetail({ slug }: { slug: string }) {
 
   // --- Index de recettes (roundups) : mini-cartes sous l'intro ---
   const contentMarkdown = article.contentMarkdown ?? ""
-  const recipeSlugs = extractRecipeSlugs(contentMarkdown)
+  // Only index recipes featured in headings. Inline examples belong in the prose.
+  const recipeHeadings = contentMarkdown.match(/^#{2,3} .+$/gm) ?? []
+  const recipeSlugs = extractRecipeSlugs(recipeHeadings.join("\n"))
   let indexRecipes: RecipeCardData[] = []
   if (recipeSlugs.length > 0) {
     const fetched = await getRecipesBySlugs(recipeSlugs)

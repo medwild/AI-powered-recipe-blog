@@ -98,7 +98,7 @@ export function SiteFooter() {
               </SocialIcon>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Regularly updated · Human-tested &amp; verified ·{" "}
+              Small-batch cooking for two ·{" "}
               {new Date().getFullYear()}
             </p>
           </div>

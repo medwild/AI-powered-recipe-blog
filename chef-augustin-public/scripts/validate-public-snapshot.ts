@@ -17,6 +17,7 @@ import path from "node:path"
 import {
   type PublicSnapshotPayload,
   scanSerializedSnapshotForLeaks,
+  isValidCloudinaryUrl,
   validatePublicSnapshot,
 } from "./public-snapshot-schema"
 import { HUBS } from "../lib/hub-content"
@@ -81,7 +82,7 @@ async function main() {
       const u = new URL(r.heroImageUrl)
       assert.equal(u.protocol, "https:")
       assert.equal(u.hostname, "res.cloudinary.com")
-      assert.ok(u.pathname.includes("/upload/"))
+      assert.ok(isValidCloudinaryUrl(r.heroImageUrl))
       assert.equal(r.heroImageUrl.includes("/_next/image"), false)
     }
     for (const img of extractMarkdownImageUrls(r.contentMarkdown)) {
@@ -155,7 +156,7 @@ async function main() {
 
   const hubCoverage = HUBS.map((h) => ({
     path: `/${h.category}/${h.slug}`,
-    count: parsed.recipes.filter((r) => h.curateTags.some((t) => r.tags.includes(t))).length,
+    count: parsed.recipes.filter((r) => h.recipeSlugs?.includes(r.slug)).length,
   }))
 
   // Simulate /api/recipes/pins payload construction

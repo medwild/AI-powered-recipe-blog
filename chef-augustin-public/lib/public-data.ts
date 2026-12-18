@@ -1,3 +1,4 @@
+import { recipeCover } from "./recipe-covers"
 /**
  * Static public data provider reading exclusively from data/public-content.json.
  * Replaces lib/queries.ts for the 100% static public export.
@@ -37,6 +38,7 @@ function loadSnapshot(): PublicSnapshotPayload {
 function adaptRecipe(r: PublicRecipeRecord): Recipe {
   return {
     ...r,
+    heroImageUrl: recipeCover(r.slug)?.url ?? r.heroImageUrl,
     status: "published",
     publishedAt: r.publishedAt ? new Date(r.publishedAt) : null,
     createdAt: new Date(r.createdAt),
@@ -89,7 +91,7 @@ export async function getPublishedRecipesLight(): Promise<RecipeCardData[]> {
     id: r.id,
     slug: r.slug,
     title: r.title,
-    heroImageUrl: r.heroImageUrl,
+    heroImageUrl: recipeCover(r.slug)?.url ?? r.heroImageUrl,
     difficulty: r.difficulty,
     totalTime: r.totalTime,
     servings: r.servings,
@@ -107,7 +109,7 @@ export async function getPublishedRecipesByTag(tag: string): Promise<RecipeCardD
       id: r.id,
       slug: r.slug,
       title: r.title,
-      heroImageUrl: r.heroImageUrl,
+      heroImageUrl: recipeCover(r.slug)?.url ?? r.heroImageUrl,
       difficulty: r.difficulty,
       totalTime: r.totalTime,
       servings: r.servings,
@@ -122,7 +124,7 @@ export async function getLatestRecipeHero(): Promise<{ title: string; heroImageU
   if (!latest) return null
   return {
     title: latest.title,
-    heroImageUrl: latest.heroImageUrl,
+    heroImageUrl: recipeCover(latest.slug)?.url ?? latest.heroImageUrl,
   }
 }
 
@@ -176,7 +178,7 @@ export async function getRelatedRecipes(currentId: number, tags: string[]): Prom
         id: r.id,
         slug: r.slug,
         title: r.title,
-        heroImageUrl: r.heroImageUrl,
+        heroImageUrl: recipeCover(r.slug)?.url ?? r.heroImageUrl,
         excerpt: r.excerpt,
         tags: r.tags,
         totalTime: r.totalTime,
@@ -245,7 +247,7 @@ export async function getRelatedForArticle(linkedRecipeId: number | null): Promi
     id: r.id,
     slug: r.slug,
     title: r.title,
-    heroImageUrl: r.heroImageUrl,
+    heroImageUrl: recipeCover(r.slug)?.url ?? r.heroImageUrl,
     difficulty: r.difficulty,
     totalTime: r.totalTime,
     servings: r.servings,
@@ -279,7 +281,7 @@ export async function getRecipesBySlugs(slugs: string[]): Promise<RecipeCardData
       id: r.id,
       slug: r.slug,
       title: r.title,
-      heroImageUrl: r.heroImageUrl,
+      heroImageUrl: recipeCover(r.slug)?.url ?? r.heroImageUrl,
       difficulty: r.difficulty,
       totalTime: r.totalTime,
       servings: r.servings,

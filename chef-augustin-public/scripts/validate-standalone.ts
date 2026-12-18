@@ -18,6 +18,7 @@ import {
   type PublicSnapshotPayload,
   scanSerializedSnapshotForLeaks,
 } from "./public-snapshot-schema"
+import { parseDurationMinutes } from "../lib/utils/duration"
 import { HUBS } from "../lib/hub-content"
 import { getAllClusters } from "../lib/cluster-resolver"
 import { CANONICAL_CATEGORIES } from "../lib/category-consolidation"
@@ -166,6 +167,29 @@ async function main() {
     .filter((h) => !fs.existsSync(path.join(SERVER_APP_DIR, h.category, `${h.slug}.html`)))
     .map((h) => `${h.category}/${h.slug}`)
   assert.equal(missingHubs.length, 0, `Missing SSG hub HTML: ${missingHubs.join(", ")}`)
+
+  // Check the actual rendered links and structured data against the editorial selections.
+  for (const hub of HUBS) {
+    const html = fs.readFileSync(path.join(SERVER_APP_DIR, hub.category, hub.slug + ".html"), "utf8")
+    const expected = hub.recipeSlugs ?? []
+    const cards = [...new Set(Array.from(html.matchAll(/<a [^>]*href="\/recipes\/([^"/?#]+)"/g), m => m[1]))]
+    assert.deepEqual(cards, expected, hub.slug + " recipe links")
+    const lists = Array.from(html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs),
+      m => JSON.parse(m[1])).filter(x => x["@type"] === "ItemList")
+    assert.equal(lists.length, expected.length ? 1 : 0, hub.slug)
+    if (expected.length) {
+      assert.equal(lists[0].numberOfItems, expected.length)
+      assert.deepEqual(lists[0].itemListElement.map((item: {url: string}) => item.url),
+        expected.map(slug => "https://www.chefaugustin.com/recipes/" + slug))
+    }
+    if (hub.slug === "easy-dinner-ideas-for-two") {
+      assert.ok(expected.length > 0)
+      for (const slug of expected) {
+        const minutes = parseDurationMinutes(snapshot.recipes.find(r => r.slug === slug)?.totalTime)
+        assert.ok(minutes && minutes <= 30, slug + " must fit the 30-minute guide")
+      }
+    }
+  }
 
   const canonicalCats = snapshot.categories.filter((c) => CANONICAL_CATEGORIES.has(c.toLowerCase()))
   const missingCats = canonicalCats

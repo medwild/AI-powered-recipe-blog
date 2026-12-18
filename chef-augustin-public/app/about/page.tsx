@@ -7,14 +7,14 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "About the Chef Behind the Recipes",
+  title: "About Chef Augustin and Our Recipes",
   description:
-    "French-trained chef sharing practical small-batch dinner recipes for two. Professional technique, tested recipes, no food fads.",
+    "Meet Chef Augustin, the editorial voice behind our dinners for two. Learn how we use AI and what to check before you cook.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About the Chef Behind the Recipes",
+    title: "About Chef Augustin and Our Recipes",
     description:
-      "French-trained chef sharing practical small-batch dinner recipes for two.",
+      "Our approach to small-batch cooking, recipe development and AI-assisted content.",
     type: "profile",
   },
 }
@@ -33,7 +33,7 @@ export default function AboutPage() {
               <h1 className="font-serif text-4xl">Chef Augustin Lefèvre</h1>
               <p className="mt-2 text-lg text-muted-foreground">
                 The house persona behind Easy Weeknight Dinners for Two — practical,
-                tested small-batch cooking grounded in classic French technique.
+                small-batch cooking grounded in classic French technique.
               </p>
             </div>
           </header>
@@ -42,66 +42,21 @@ export default function AboutPage() {
             <p>
               <strong>Chef Augustin Lefèvre</strong> is the house persona of Easy Weeknight
               Dinners for Two — a voice built on classic French technique and practical
-              small-batch cooking. The recipes here are developed and tested at
-              two-serving scale: the right pan size, the right timing, the right
-              ingredient quantities. Two plates. One pan when possible.
-              No leftovers that die in the back of the fridge.
+              small-batch cooking. The name represents a brand, not an individual chef.
             </p>
-
             <p>
-              My focus is simple: teaching home cooks how to make practical
-              dinners for two that actually work. Not recipes that look
-              impressive on Instagram but fail on your plate. Recipes that
-              hold up. Recipes you can nail the first time and perfect the
-              fifth — the ones that become your Wednesday go-to, the ones
-              you text to a friend.
-            </p>
-
-            <p>
-              Every recipe on Chef Augustin is developed with professional
-              technique and tested against the mistakes that trip up home
-              cooks. I study what goes wrong — chicken that steams instead
-              of sears, sauces that break, pasta that clumps, the five
-              minutes of overcooking that turn a perfect dinner into a
-              apology — so my recipes catch you before you fall. The
-              techniques are grounded in culinary science and the craft
-              of classic French cooking, applied to the ingredients and
-              equipment you actually have.
-            </p>
-
-            <p>
-              When I&apos;m not cooking, you&apos;ll find me at the
-              farmer&apos;s market arguing with vegetable vendors about
-              the correct ripeness of a tomato, or teaching my kids that
-              patience is the most underrated ingredient in any kitchen.
+              A smaller dinner takes more than halving the ingredients. A wide pan
+              can dry out a sauce before the pasta is tender. We focus on pan size,
+              liquid levels and visual cues so you can adjust as you cook.
             </p>
           </section>
 
-          <section className="mt-12 rounded-xl border border-border bg-card p-8">
-            <h2 className="font-serif text-2xl">Why Trust These Recipes?</h2>
+          <section className="mt-12 rounded-2xl border border-border bg-card p-8">
+            <h2 className="font-serif text-2xl">How to Use Our Recipes</h2>
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-              <li>
-                ✅ <strong>French-trained</strong> in classic French cooking
-                technique
-              </li>
-              <li>
-                ✅ Recipes developed with <strong>professional precision</strong>
-                — every temperature, ratio, and technique explained
-              </li>
-              <li>
-                ✅ Every article passes a <strong>7-point quality gate</strong>:
-                food-safety temperatures, minimum word count, no banned health
-                claims, title length, heading structure, Recipe schema validity,
-                and no keyword-stuffing repetition
-              </li>
-              <li>
-                ✅ <strong>Science-backed</strong> — techniques grounded in
-                practical kitchen science, not food fads
-              </li>
-              <li>
-                ✅ <strong>No fake reviews, no bought ratings</strong> — just
-                honest recipes, clearly presented
-              </li>
+              <li><strong>Before you start</strong> — check the yield, pan size and full ingredient list.</li>
+              <li><strong>While cooking</strong> — treat times as estimates and use a food thermometer for safe internal temperatures.</li>
+              <li><strong>For dietary needs</strong> — check package labels and substitutions against your own requirements.</li>
             </ul>
           </section>
 
@@ -127,16 +82,9 @@ export default function AboutPage() {
           <section className="mt-12 rounded-xl border border-muted bg-muted/30 p-6">
             <h2 className="font-serif text-lg">About Our Content</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Chef Augustin is a culinary brand persona — a voice that brings
-              together AI-assisted research, professional recipe development,
-              and editorial expertise. Every recipe is generated with careful
-              attention to culinary science, food safety, and real-world
-              practicality. Our process combines structured knowledge (USDA
-              guidelines, food science from Harold McGee and Modernist Cuisine,
-              professional testing protocols) with editorial review to ensure
-              each recipe is clear, accurate, and genuinely useful. We believe
-              in transparency: great recipes come from great technique, not
-              from pretending a persona is a person.
+              We use AI to help research and draft recipes and create some illustrations.
+              Illustrations show intended results. They do not document a kitchen test.
+              Unless a recipe describes a specific kitchen test, treat it as unverified in the kitchen.
             </p>
           </section>
 
@@ -153,7 +101,7 @@ export default function AboutPage() {
         </div>
       </main>
 
-      {/* Organization + Author JSON-LD schema */}
+      {/* Organization JSON-LD schema */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -163,12 +111,7 @@ export default function AboutPage() {
             name: "Chef Augustin",
             url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefaugustin.com",
             description:
-              "Practical small-batch dinner recipes for two, grounded in French cooking technique and real-world kitchen experience.",
-            founder: {
-              "@type": "Person",
-              name: "Chef Augustin Lefèvre",
-              jobTitle: "Baker & Recipe Developer",
-            },
+              "Practical small-batch dinner recipes for two, grounded in French cooking technique.",
           }),
         }}
       />

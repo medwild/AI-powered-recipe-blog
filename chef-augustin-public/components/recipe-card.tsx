@@ -1,3 +1,4 @@
+import { recipeCover } from "@/lib/recipe-covers"
 import Image from "next/image"
 import Link from "next/link"
 import { Clock, Users } from "lucide-react"
@@ -7,6 +8,7 @@ import { fromIsoDuration } from "@/lib/utils/duration"
 import { cloudinaryUrl } from "@/lib/cloudinary-url"
 
 export function RecipeCard({ recipe, aspectRatio }: { recipe: RecipeCardData; aspectRatio?: string }) {
+  const cover = recipeCover(recipe.slug)
   const ratio = aspectRatio ?? "2/3"
   return (
     <article className="card-hover group flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
@@ -18,8 +20,8 @@ export function RecipeCard({ recipe, aspectRatio }: { recipe: RecipeCardData; as
         {recipe.heroImageUrl ? (
           <>
             <Image
-              src={cloudinaryUrl(recipe.heroImageUrl, 800)}
-              alt={recipe.title}
+              src={cover && ratio === "2/3" ? cover.portrait : cloudinaryUrl(recipe.heroImageUrl, 800)}
+              alt={cover?.alt ?? recipe.title}
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

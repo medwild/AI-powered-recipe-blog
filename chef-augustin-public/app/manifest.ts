@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Chef Augustin — Easy Weeknight Dinners for Two",
     short_name: "Chef Augustin",
     description:
-      "Simple small-batch dinner recipes for two people. Practical weeknight meals from a French-trained chef.",
+      "Simple small-batch dinner recipes for two people. Practical weeknight meals inspired by French cooking.",
     start_url: "/",
     display: "standalone",
     background_color: "#faf7f2",
