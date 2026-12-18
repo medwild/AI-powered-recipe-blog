@@ -83,7 +83,7 @@ export default async function HomePage() {
         <HomepageFeatured featured={featured} recent={recent} />
         <HomepageArticles articles={latestArticles} />
         <HomepageCTA />
-        <HomepageJsonLd />
+        <HomepageJsonLd featured={featured} />
       </main>
       <SiteFooter />
     </div>

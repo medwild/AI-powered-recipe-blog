@@ -1,4 +1,6 @@
-export function HomepageJsonLd() {
+import type { RecipeCardData } from "@/lib/types"
+
+export function HomepageJsonLd({ featured }: { featured: RecipeCardData[] }) {
   const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://www.chefaugustin.com"
 
   return (
@@ -9,9 +11,11 @@ export function HomepageJsonLd() {
           {
             "@context": "https://schema.org",
             "@type": "Organization",
+            "@id": `${SITE}/#organization`,
             name: "Chef Augustin",
             url: SITE,
-            logo: `${SITE}/hero-kitchen.png`,
+            logo: `${SITE}/logo-header.png`,
+            email: "hello@chefaugustin.com",
             description:
               "Chef Augustin Lefèvre shares practical small-batch dinner recipes for two.",
             sameAs: [
@@ -23,6 +27,7 @@ export function HomepageJsonLd() {
           {
             "@context": "https://schema.org",
             "@type": "WebSite",
+            publisher: { "@id": `${SITE}/#organization` },
             name: "Chef Augustin",
             url: SITE,
             potentialAction: {
@@ -34,7 +39,18 @@ export function HomepageJsonLd() {
               "query-input": "required name=search_term_string",
             },
           },
-        ]),
+          ...(featured.length ? [{
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: "Featured",
+            itemListElement: featured.map((recipe, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: recipe.title,
+              url: `${SITE}/recipes/${recipe.slug}`,
+            })),
+          }] : []),
+        ]).replace(/</g, "\\u003c"),
       }}
     />
   )

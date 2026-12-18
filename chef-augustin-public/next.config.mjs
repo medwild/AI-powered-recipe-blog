@@ -27,6 +27,10 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: "/",
+        headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain"' }],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
