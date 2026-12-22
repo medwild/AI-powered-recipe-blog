@@ -132,7 +132,7 @@ function RecipeJsonLd({
           // Single category value (schema.org expects one category, not a
           // comma-joined tag list redundant with keywords) — audit 2026-08-08 P2-11
           recipeCategory: node.recipeCategory === "Main Course" ? node.recipeCategory : recipe.tags?.[0] || undefined,
-          recipeCuisine: recipeCuisine(recipe.tags, node.recipeCuisine),
+          recipeCuisine: recipeCuisine(recipe.slug, recipe.tags, node.recipeCuisine),
           ...(ratingAvg !== null && ratingCount > 0 ? {
             aggregateRating: {
               "@type": "AggregateRating",
@@ -194,7 +194,7 @@ function RecipeJsonLd({
     },
     recipeYield: recipe.servings || base.recipeYield || undefined,
     recipeCategory: (recipe.tags ?? []).slice(0, 3).join(", ") || undefined,
-    recipeCuisine: recipeCuisine(recipe.tags),
+    recipeCuisine: recipeCuisine(recipe.slug, recipe.tags, base.recipeCuisine),
     keywords: (recipe.tags ?? []).join(", ") || recipe.keyword,
     recipeIngredient: (recipe.ingredients ?? []).map((i) =>
       [i.quantity, i.name].filter(Boolean).join(" "),
